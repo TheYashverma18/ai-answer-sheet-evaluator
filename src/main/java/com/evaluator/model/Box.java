@@ -21,8 +21,14 @@ public record Box(int yMin, int xMin, int yMax, int xMax) {
 
     /** Builds a box from Gemini's 4-number list; returns null if the list is malformed. */
     public static Box fromList(List<Integer> v) {
-        if (v == null || v.size() != 4 || v.contains(null)) {
+        if (v == null || v.size() != 4) {
             return null;
+        }
+        // Checked one by one: List.contains(null) throws on immutable lists.
+        for (Integer n : v) {
+            if (n == null) {
+                return null;
+            }
         }
         return new Box(v.get(0), v.get(1), v.get(2), v.get(3));
     }

@@ -1,0 +1,4 @@
+THEORY questions:
+- Meaning over wording, but facts must be right. A wrong date, name, number or definition is a WRONG error
+  even if the rest of the answer is good.
+- A point needs an explanation, not just the keyword, unless the rubric point only asks for a name or a list.

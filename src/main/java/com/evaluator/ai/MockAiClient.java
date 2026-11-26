@@ -12,8 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -76,13 +74,18 @@ public class MockAiClient implements AiClient {
         Path file = sheetDir(request.sheetKey()).resolve("grading.json");
         GradingResponse all = Json.read(readFixture(file), GradingResponse.class);
 
-        // Return only the questions that were asked for (supports per-question re-grading).
-        Set<String> wanted = request.items().stream()
-                .map(item -> item.question().label().toLowerCase())
-                .collect(Collectors.toSet());
-        List<GradingResponse.QuestionGrade> questions = all.questions().stream()
-                .filter(q -> wanted.contains(q.question().toLowerCase()))
-                .toList();
+        // Return one grade per requested key (supports per-question re-grading). A second
+        // attempt "2#2" gets the fixture's grade for "2", echoed back under its own key.
+        List<GradingResponse.QuestionGrade> questions = new java.util.ArrayList<>();
+        for (GradingItem item : request.items()) {
+            String label = GradingItem.labelOf(item.key()).toLowerCase();
+            all.questions().stream()
+                    .filter(q -> q.question().equalsIgnoreCase(label))
+                    .findFirst()
+                    .map(q -> new GradingResponse.QuestionGrade(item.key(), q.points(), q.errors(),
+                            q.confidence(), q.feedback(), q.alternativeAnswer()))
+                    .ifPresent(questions::add);
+        }
         GradingResponse filtered = new GradingResponse(questions, all.strengths(), all.improvements(),
                 all.suspicious(), all.suspiciousReason());
         return finish(filtered, start);

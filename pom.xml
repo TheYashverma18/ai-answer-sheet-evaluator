@@ -24,6 +24,8 @@
         <junit.version>5.14.4</junit.version>
 
         <main.class>com.evaluator.app.Launcher</main.class>
+        <!-- default dev tool for "mvnw exec:java" -->
+        <exec.mainClass>com.evaluator.tools.SampleDataGenerator</exec.mainClass>
     </properties>
 
     <dependencies>
@@ -127,6 +129,22 @@
                 <configuration>
                     <!-- Tests draw images with AWT; no window is needed -->
                     <argLine>-Djava.awt.headless=true</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Dev tools: ./mvnw test-compile exec:java  (regenerates sample-data/, see README) -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.7.0</version>
+                <configuration>
+                    <!-- main class comes from the exec.mainClass property, so -Dexec.mainClass=... overrides it -->
+                    <classpathScope>test</classpathScope>
+                    <systemProperties>
+                        <systemProperty>
+                            <key>java.awt.headless</key>
+                            <value>true</value>
+                        </systemProperty>
+                    </systemProperties>
                 </configuration>
             </plugin>
             <plugin>

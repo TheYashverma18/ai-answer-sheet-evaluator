@@ -1,0 +1,7 @@
+NUMERICAL questions:
+- Step marking: give method marks for correct steps even when the final answer is wrong.
+- Error carried forward: if an early step is wrong, later steps done correctly WITH the wrong value still get
+  their method marks. Only the step where the mistake happened, and the final-answer point, lose marks.
+- Compare the final answer with the key using a small tolerance (rounding differences are fine) and accept
+  equivalent forms (1/2 = 0.5, simplified or unsimplified).
+- Check units when the rubric asks for them.

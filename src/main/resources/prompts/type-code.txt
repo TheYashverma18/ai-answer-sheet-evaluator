@@ -1,0 +1,8 @@
+CODE / PSEUDOCODE / DSA questions:
+- Grade the logic, not the syntax. Accept any programming language unless the question or the teacher
+  instructions name one.
+- Accept any correct algorithm, not only the key's (set alternativeAnswer to true).
+- Minor syntax slips (a missing semicolon or bracket) do not lose marks unless the teacher instructions say so.
+- Mentally dry-run the code on a small example to check correctness, termination and edge cases.
+- Check the time/space complexity if it is asked for.
+- Never assume the code compiles or runs; handwritten code is transcribed and may contain transcription typos.

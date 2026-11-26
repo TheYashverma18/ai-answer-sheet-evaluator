@@ -37,7 +37,12 @@ public interface AiClient {
     }
 
     record RubricRequest(String subject, String teacherInstructions, double totalMarks,
-                         List<PageImage> questionPaperPages, List<PageImage> answerKeyPages) {
+                         List<PageImage> questionPaperPages, List<PageImage> answerKeyPages,
+                         int maxOutputTokens) {
+
+        public RubricRequest withMaxOutputTokens(int tokens) {
+            return new RubricRequest(subject, teacherInstructions, totalMarks, questionPaperPages, answerKeyPages, tokens);
+        }
     }
 
     /**
@@ -48,6 +53,10 @@ public interface AiClient {
      */
     record TranscriptionRequest(String sheetKey, List<PageImage> pages, String questionPaperHint,
                                 int maxOutputTokens) {
+
+        public TranscriptionRequest withMaxOutputTokens(int tokens) {
+            return new TranscriptionRequest(sheetKey, pages, questionPaperHint, tokens);
+        }
     }
 
     /**
@@ -56,16 +65,28 @@ public interface AiClient {
      */
     record GradingRequest(String sheetKey, String subject, String teacherInstructions,
                           List<GradingItem> items, int maxOutputTokens) {
+
+        public GradingRequest withMaxOutputTokens(int tokens) {
+            return new GradingRequest(sheetKey, subject, teacherInstructions, items, tokens);
+        }
     }
 
     /**
-     * Everything needed to grade one question.
+     * Everything needed to grade one attempt at one question.
      *
+     * @param key               what the AI must echo back as "question": the label ("3a"), or
+     *                          "3a#2" for a second attempt at the same question
      * @param transcript        the student's answer with item IDs, e.g. "[p1-q1-i1] (TEXT) ..."
      * @param answerCrops       image crops of the answer regions (judged visually, not only as text)
      * @param referenceDiagram  crop from the answer key, or null
      */
-    record GradingItem(Question question, String transcript, List<BufferedImage> answerCrops,
+    record GradingItem(String key, Question question, String transcript, List<BufferedImage> answerCrops,
                        BufferedImage referenceDiagram) {
+
+        /** "3a#2" → "3a". */
+        public static String labelOf(String key) {
+            int hash = key.indexOf('#');
+            return hash < 0 ? key : key.substring(0, hash);
+        }
     }
 }

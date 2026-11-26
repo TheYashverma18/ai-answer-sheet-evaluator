@@ -1,7 +1,12 @@
 package com.evaluator.app;
 
+import com.evaluator.ai.AiCallExecutor;
 import com.evaluator.ai.AiClient;
+import com.evaluator.ai.GeminiAiClient;
 import com.evaluator.ai.MockAiClient;
+import com.evaluator.ai.PromptLoader;
+import com.evaluator.ai.RateLimiter;
+import com.evaluator.ai.Sleeper;
 import com.evaluator.config.AppConfig;
 import com.evaluator.db.AiCallLogRepository;
 import com.evaluator.db.AppStateRepository;
@@ -12,14 +17,27 @@ import com.evaluator.db.ResultRepository;
 import com.evaluator.db.RubricRepository;
 import com.evaluator.db.SheetJobRepository;
 import com.evaluator.db.TranscriptRepository;
+import com.evaluator.grading.BlockGrouper;
+import com.evaluator.grading.EvidenceVerifier;
+import com.evaluator.grading.GradingService;
+import com.evaluator.grading.RegradeService;
+import com.evaluator.grading.ResultBuilder;
+import com.evaluator.grading.RubricService;
+import com.evaluator.grading.SheetPipeline;
+import com.evaluator.grading.TranscriptionService;
+import com.evaluator.pdf.ImageQualityChecker;
+import com.evaluator.pdf.PageImageStore;
+import com.evaluator.pdf.PdfRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.time.Clock;
 
 /**
  * Creates every shared object once at startup and hands them to the screens.
  *
  * <p>This is "manual dependency injection": no framework, just constructors. Order matters:
- * config, then database, then repositories, then services.
+ * config, then database, then repositories, then AI, then services.
  */
 public final class AppContext implements AutoCloseable {
 
@@ -27,6 +45,8 @@ public final class AppContext implements AutoCloseable {
 
     private final AppConfig config;
     private final Database database;
+
+    // repositories
     private final ExamRepository exams;
     private final RubricRepository rubrics;
     private final SheetJobRepository sheetJobs;
@@ -35,9 +55,20 @@ public final class AppContext implements AutoCloseable {
     private final OverrideRepository overrides;
     private final AiCallLogRepository aiCallLog;
     private final AppStateRepository appState;
-    private final AiClient aiClient;
 
-    private AppContext(AppConfig config, Database database) {
+    // AI + PDF
+    private final AiClient aiClient;
+    private final AiCallExecutor aiExecutor;
+    private final PdfRenderer renderer;
+    private final PageImageStore pageImages;
+
+    // services
+    private final RubricService rubricService;
+    private final GradingService gradingService;
+    private final SheetPipeline pipeline;
+    private final RegradeService regradeService;
+
+    private AppContext(AppConfig config, Database database, AiClient aiOverride) {
         this.config = config;
         this.database = database;
         this.exams = new ExamRepository(database);
@@ -48,12 +79,34 @@ public final class AppContext implements AutoCloseable {
         this.overrides = new OverrideRepository(database);
         this.aiCallLog = new AiCallLogRepository(database);
         this.appState = new AppStateRepository(database);
-        this.aiClient = createAiClient(config);
+
+        this.aiClient = aiOverride != null ? aiOverride : createAiClient(config);
+        boolean mock = "mock".equals(aiClient.modelName());
+        // Mock calls cost nothing, so they aren't rate-limited (keeps demos fast).
+        RateLimiter limiter = new RateLimiter(mock ? 100_000 : config.requestsPerMinute());
+        this.aiExecutor = new AiCallExecutor(aiCallLog, limiter,
+                config.getInt("gemini.maxOutputTokens"), config.getInt("gemini.retryMaxOutputTokens"),
+                config.getInt("ai.backoff.initialSeconds") * 1000L, config.getInt("ai.backoff.maxRetries"),
+                Sleeper.SYSTEM, Clock.systemUTC());
+        this.renderer = new PdfRenderer(config.renderDpi(), config.renderMaxLongEdge());
+        this.pageImages = new PageImageStore(config.dataDir());
+
+        double legibility = config.getDouble("quality.legibilityThreshold");
+        this.rubricService = new RubricService(aiClient, aiExecutor, rubrics, exams, renderer, config.dataDir());
+        TranscriptionService transcription = new TranscriptionService(aiClient, aiExecutor, renderer, pageImages,
+                new ImageQualityChecker(ImageQualityChecker.Thresholds.from(config)), transcripts,
+                config.wholeSheetMode(), legibility);
+        ResultBuilder builder = new ResultBuilder(new EvidenceVerifier(config.getDouble("grading.evidenceSimilarity")),
+                config.getDouble("grading.confidenceThreshold"));
+        this.gradingService = new GradingService(aiClient, aiExecutor, pageImages, transcripts, results, sheetJobs,
+                new BlockGrouper(), builder, legibility);
+        this.pipeline = new SheetPipeline(transcription, gradingService, sheetJobs, exams, rubrics);
+        this.regradeService = new RegradeService(gradingService, sheetJobs, exams, rubrics, transcripts, results);
     }
 
     /** Opens the real file database in {@code data.dir}. */
     public static AppContext create(AppConfig config) {
-        AppContext context = new AppContext(config, Database.openFile(config.dataDir()));
+        AppContext context = new AppContext(config, Database.openFile(config.dataDir()), null);
 
         // Crash recovery: sheets that were mid-way when the app closed go back to the queue.
         int requeued = context.sheetJobs.requeueInProgress();
@@ -65,13 +118,25 @@ public final class AppContext implements AutoCloseable {
 
     /** Uses a given database (tests use an in-memory one). */
     public static AppContext createWith(AppConfig config, Database database) {
-        return new AppContext(config, database);
+        return new AppContext(config, database, null);
     }
 
+    /** Uses a given database and AI (tests use a counting fake AI). */
+    public static AppContext createWith(AppConfig config, Database database, AiClient ai) {
+        return new AppContext(config, database, ai);
+    }
+
+    /**
+     * Mock mode → saved fixtures. Live mode → Gemini; if the API key is missing the app still
+     * starts in mock mode (the sidebar badge and Settings show it) instead of crashing.
+     */
     private static AiClient createAiClient(AppConfig config) {
         if (!config.mockMode()) {
-            // GeminiAiClient is added in Milestone 3. Until then the app always uses mock mode.
-            log.warn("ai.mockMode=false, but the Gemini client isn't built yet (Milestone 3). Using mock mode.");
+            if (config.geminiApiKey() != null) {
+                log.info("AI: Gemini model {}", config.geminiModel());
+                return new GeminiAiClient(config, new PromptLoader());
+            }
+            log.warn("ai.mockMode=false but GEMINI_API_KEY is not set. Falling back to mock mode.");
         }
         return new MockAiClient(config.mockFixturesDir(), config.mockDelayMs());
     }
@@ -87,6 +152,13 @@ public final class AppContext implements AutoCloseable {
     public AiCallLogRepository aiCallLog()    { return aiCallLog; }
     public AppStateRepository appState()      { return appState; }
     public AiClient aiClient()                { return aiClient; }
+    public AiCallExecutor aiExecutor()        { return aiExecutor; }
+    public PdfRenderer renderer()             { return renderer; }
+    public PageImageStore pageImages()        { return pageImages; }
+    public RubricService rubricService()      { return rubricService; }
+    public GradingService gradingService()    { return gradingService; }
+    public SheetPipeline pipeline()           { return pipeline; }
+    public RegradeService regradeService()    { return regradeService; }
 
     /** True if the AI layer returns fixtures instead of calling Gemini. */
     public boolean isMockMode() {

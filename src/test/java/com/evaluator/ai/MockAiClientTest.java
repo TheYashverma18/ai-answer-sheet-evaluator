@@ -28,7 +28,7 @@ class MockAiClientTest {
     @Test
     void rubricFixturePointsAddUpToMaxMarks() {
         RubricResponse rubric = ai.generateRubric(
-                new AiClient.RubricRequest("CS", "", 25, List.of(), List.of())).value();
+                new AiClient.RubricRequest("CS", "", 25, List.of(), List.of(), 8192)).value();
 
         assertEquals(6, rubric.questions().size());
         double total = 0;
@@ -125,6 +125,6 @@ class MockAiClientTest {
 
     private static GradingItem item(String number, String subPart) {
         Question q = new Question(number, subPart, "", 5, QuestionType.THEORY, List.of(), null);
-        return new GradingItem(q, "", List.of(), null);
+        return new GradingItem(q.label(), q, "", List.of(), null);
     }
 }

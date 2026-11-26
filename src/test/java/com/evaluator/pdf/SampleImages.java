@@ -12,7 +12,7 @@ import java.awt.image.Kernel;
  * Builds sample page images for the quality tests, so the tests don't depend on
  * scanned files: a sharp "answer page" with lines of text, and blurred copies of it.
  */
-final class SampleImages {
+public final class SampleImages {
 
     /** Same size as an A4 page rendered at 200 DPI and downscaled to a 2000 px long edge. */
     static final int PAGE_W = 1414;
@@ -22,7 +22,7 @@ final class SampleImages {
     }
 
     /** A white A4-sized page with 28 lines of dark-blue italic "handwriting". */
-    static BufferedImage sharpPage() {
+    public static BufferedImage sharpPage() {
         BufferedImage img = new BufferedImage(PAGE_W, PAGE_H, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();
         g.setColor(Color.WHITE);
@@ -44,7 +44,7 @@ final class SampleImages {
     }
 
     /** Gaussian blur, like an out-of-focus phone photo. Larger sigma = blurrier. */
-    static BufferedImage blur(BufferedImage src, double sigma) {
+    public static BufferedImage blur(BufferedImage src, double sigma) {
         int radius = (int) Math.ceil(sigma * 3);
         int size = radius * 2 + 1;
         float[] weights = new float[size];
@@ -64,7 +64,7 @@ final class SampleImages {
     }
 
     /** A plain white page. */
-    static BufferedImage blankPage() {
+    public static BufferedImage blankPage() {
         BufferedImage img = new BufferedImage(PAGE_W, PAGE_H, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = img.createGraphics();
         g.setColor(Color.WHITE);

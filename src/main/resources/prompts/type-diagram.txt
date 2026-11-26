@@ -1,0 +1,9 @@
+DIAGRAM questions:
+- Grade from the image crop. The transcript's diagram description is only a helper.
+- Check that the structure is correct for the subject (for example BST ordering, a valid flowchart flow,
+  correct parent/child links, correct positions of labelled parts).
+- Check that the required labels are present.
+- If a reference diagram from the answer key is given, compare against it; an equally correct alternative
+  layout is fine.
+- Neatness and drawing skill are never graded.
+- For diagram evidence, describe what is drawn and cite the DIAGRAM item id.
