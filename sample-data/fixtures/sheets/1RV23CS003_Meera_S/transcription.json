@@ -1,0 +1,20 @@
+{
+  "pages": [
+    {
+      "page": 1, "rotation": 0, "legibility": 0.32, "answerSheet": true,
+      "studentName": "Meera S", "usn": "1RV23CS003",
+      "blocks": [
+        {
+          "writtenLabel": "", "guessedQuestion": "1", "labelSource": "GUESSED", "labelConfidence": 0.55,
+          "continuation": false,
+          "items": [
+            { "id": "p1-q1-i1", "type": "TEXT", "box2d": [150, 90, 250, 900], "language": "",
+              "text": "Polymorphism means [illegible] forms of a [illegible]", "diagram": null, "tableRows": [] },
+            { "id": "p1-q1-i2", "type": "TEXT", "box2d": [270, 90, 330, 900], "language": "",
+              "text": "[illegible] overriding [illegible]", "diagram": null, "tableRows": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

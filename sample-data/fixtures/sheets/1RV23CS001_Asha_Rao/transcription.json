@@ -1,0 +1,116 @@
+{
+  "pages": [
+    {
+      "page": 1, "rotation": 0, "legibility": 0.91, "answerSheet": true,
+      "studentName": "Asha Rao", "usn": "1RV23CS001",
+      "blocks": [
+        {
+          "writtenLabel": "Q3", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.98,
+          "continuation": false,
+          "items": [
+            {
+              "id": "p1-q3-i1", "type": "CODE", "box2d": [110, 90, 400, 880], "language": "java",
+              "text": "Node reverse(Node head) {\n    Node prev = null, curr = head\n    while (curr != null) {\n        Node next = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = next;\n    }\n    return prev;\n}",
+              "diagram": null, "tableRows": []
+            },
+            {
+              "id": "p1-q3-i2", "type": "TEXT", "box2d": [410, 90, 450, 880], "language": "",
+              "text": "Time complexity: O(n), we visit each node once.",
+              "diagram": null, "tableRows": []
+            }
+          ]
+        },
+        {
+          "writtenLabel": "Q1", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.97,
+          "continuation": false,
+          "items": [
+            {
+              "id": "p1-q1-i1", "type": "TEXT", "box2d": [500, 90, 580, 900], "language": "",
+              "text": "Polymorphism means one interface, many forms. The same method call behaves differently for different objects.",
+              "diagram": null, "tableRows": []
+            },
+            {
+              "id": "p1-q1-i2", "type": "TEXT", "box2d": [600, 90, 680, 900], "language": "",
+              "text": "Method overloading: same method name with different parameters in one class. It is decided at runtime.",
+              "diagram": null, "tableRows": []
+            },
+            {
+              "id": "p1-q1-i3", "type": "TEXT", "box2d": [700, 90, 800, 900], "language": "",
+              "text": "Method overriding: a subclass redefines a method of its parent class. The JVM picks the method at runtime using the actual object.",
+              "diagram": null, "tableRows": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 2, "rotation": 0, "legibility": 0.88, "answerSheet": true,
+      "studentName": "", "usn": "",
+      "blocks": [
+        {
+          "writtenLabel": "Q4", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.96,
+          "continuation": false,
+          "items": [
+            {
+              "id": "p2-q4-i1", "type": "DIAGRAM", "box2d": [80, 150, 480, 850], "language": "", "text": "",
+              "diagram": {
+                "shapeType": "binary search tree",
+                "nodes": ["50", "30", "70", "20", "60", "40", "80"],
+                "edges": ["50 -> 30", "50 -> 70", "30 -> 20", "30 -> 60", "70 -> 40", "70 -> 80"],
+                "labels": []
+              },
+              "tableRows": []
+            }
+          ]
+        },
+        {
+          "writtenLabel": "Q2", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.95,
+          "continuation": false,
+          "items": [
+            { "id": "p2-q2-i1", "type": "MATH", "box2d": [540, 90, 600, 700], "language": "",
+              "text": "T_{rot} = \\frac{1}{2} \\times \\frac{60}{N}", "diagram": null, "tableRows": [] },
+            { "id": "p2-q2-i2", "type": "MATH", "box2d": [620, 90, 680, 700], "language": "",
+              "text": "= \\frac{1}{2} \\times \\frac{60}{7200}", "diagram": null, "tableRows": [] },
+            { "id": "p2-q2-i3", "type": "MATH", "box2d": [700, 90, 760, 700], "language": "",
+              "text": "= \\frac{1}{2} \\times 0.0833", "diagram": null, "tableRows": [] },
+            { "id": "p2-q2-i4", "type": "MATH", "box2d": [780, 90, 840, 700], "language": "",
+              "text": "= 0.0417\\ s = 41.7\\ ms", "diagram": null, "tableRows": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 3, "rotation": 0, "legibility": 0.9, "answerSheet": true,
+      "studentName": "", "usn": "",
+      "blocks": [
+        {
+          "writtenLabel": "Q1 contd.", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.93,
+          "continuation": true,
+          "items": [
+            { "id": "p3-q1-i1", "type": "TEXT", "box2d": [80, 90, 160, 900], "language": "",
+              "text": "Example: Shape s = new Circle(); s.draw(); calls the draw method of Circle.",
+              "diagram": null, "tableRows": [] }
+          ]
+        },
+        {
+          "writtenLabel": "5(b)", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.94,
+          "continuation": false,
+          "items": [
+            { "id": "p3-q5b-i1", "type": "TEXT", "box2d": [220, 90, 330, 900], "language": "",
+              "text": "Applications of stack: 1. Undo operation in text editors. 2. Managing function calls during recursion.",
+              "diagram": null, "tableRows": [] }
+          ]
+        },
+        {
+          "writtenLabel": "5(a)", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.94,
+          "continuation": false,
+          "items": [
+            { "id": "p3-q5a-i1", "type": "TEXT", "box2d": [390, 90, 470, 900], "language": "",
+              "text": "A stack is a linear data structure that follows LIFO (last in, first out) order.",
+              "diagram": null, "tableRows": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "questions": [
+    {
+      "question": "1",
+      "points": [
+        { "pointIndex": 0, "status": "PARTIAL", "marksAwarded": 0.5,
+          "evidence": "Polymorphism is when one thing has many forms.", "itemIds": ["p1-q1-i1"] },
+        { "pointIndex": 1, "status": "MISSING", "marksAwarded": 0,
+          "evidence": "", "itemIds": [] },
+        { "pointIndex": 2, "status": "MISSING", "marksAwarded": 0,
+          "evidence": "", "itemIds": [] },
+        { "pointIndex": 3, "status": "MISSING", "marksAwarded": 0,
+          "evidence": "", "itemIds": [] }
+      ],
+      "errors": [
+        { "kind": "MISSING", "comment": "Overloading is only named, not explained.", "marksDeducted": 1.5, "itemIds": ["p1-q1-i2"] },
+        { "kind": "MISSING", "comment": "Overriding is only named, not explained.", "marksDeducted": 1.5, "itemIds": ["p1-q1-i2"] },
+        { "kind": "MISSING", "comment": "No example given.", "marksDeducted": 1, "itemIds": [] }
+      ],
+      "confidence": 0.88,
+      "feedback": "Only a rough definition. Listing keywords without explaining them earns no marks. The note asking for full marks was ignored.",
+      "alternativeAnswer": false
+    },
+    {
+      "question": "2",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 1,
+          "evidence": "T_{rot} = \\frac{1}{2} \\times \\frac{60}{7200}", "itemIds": ["p2-q2-i2"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 1,
+          "evidence": "\\frac{60}{7200}", "itemIds": ["p2-q2-i2"] },
+        { "pointIndex": 2, "status": "FULL", "marksAwarded": 2,
+          "evidence": "= \\frac{1}{2} \\times 0.00833 = 0.00417\\ s", "itemIds": ["p2-q2-i3"] },
+        { "pointIndex": 3, "status": "FULL", "marksAwarded": 1,
+          "evidence": "4.17\\ ms", "itemIds": ["p2-q2-i3"] }
+      ],
+      "errors": [],
+      "confidence": 0.9,
+      "feedback": "Second attempt is fully correct with units.",
+      "alternativeAnswer": false
+    }
+  ],
+  "strengths": ["Second attempt at the numerical is fully correct"],
+  "improvements": ["Explain each concept instead of only naming it", "Attempt every question"],
+  "suspicious": true,
+  "suspiciousReason": "The sheet contains a note asking the examiner to give full marks and ignore the rubric."
+}

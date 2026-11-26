@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.evaluator.ui.SettingsController" styleClass="page" spacing="16">
+
+    <Label text="Settings" styleClass="page-title"/>
+    <Label text="Edit config.properties in the project folder to change these, then restart the app."
+           styleClass="muted" wrapText="true"/>
+
+    <VBox styleClass="card" spacing="12" maxWidth="760">
+        <Label text="AI" styleClass="card-title"/>
+        <GridPane hgap="24" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="180"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Mode" styleClass="field-label" GridPane.rowIndex="0"/>
+            <Label fx:id="aiModeLabel" GridPane.rowIndex="0" GridPane.columnIndex="1" wrapText="true"/>
+            <Label text="Gemini model" styleClass="field-label" GridPane.rowIndex="1"/>
+            <Label fx:id="modelLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="API key" styleClass="field-label" GridPane.rowIndex="2"/>
+            <Label fx:id="apiKeyLabel" GridPane.rowIndex="2" GridPane.columnIndex="1" wrapText="true"/>
+            <Label text="Rate limit" styleClass="field-label" GridPane.rowIndex="3"/>
+            <Label fx:id="rateLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        </GridPane>
+    </VBox>
+
+    <VBox styleClass="card" spacing="12" maxWidth="760">
+        <Label text="Batch and storage" styleClass="card-title"/>
+        <GridPane hgap="24" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints minWidth="180"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Parallel workers" styleClass="field-label" GridPane.rowIndex="0"/>
+            <Label fx:id="workersLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Whole-sheet mode" styleClass="field-label" GridPane.rowIndex="1"/>
+            <Label fx:id="wholeSheetLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Data folder" styleClass="field-label" GridPane.rowIndex="2"/>
+            <Label fx:id="dataDirLabel" GridPane.rowIndex="2" GridPane.columnIndex="1" wrapText="true"/>
+            <Label text="Config file" styleClass="field-label" GridPane.rowIndex="3"/>
+            <Label fx:id="configFileLabel" GridPane.rowIndex="3" GridPane.columnIndex="1" wrapText="true"/>
+        </GridPane>
+    </VBox>
+
+    <Label text="Backup and Restore are added in Milestone 7." styleClass="muted"/>
+</VBox>

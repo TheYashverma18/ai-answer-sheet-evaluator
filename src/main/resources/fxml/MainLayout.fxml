@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.evaluator.ui.MainLayoutController" styleClass="root-pane">
+
+    <fx:define>
+        <ToggleGroup fx:id="navGroup"/>
+    </fx:define>
+
+    <left>
+        <VBox styleClass="sidebar" spacing="4">
+            <Label text="Answer" styleClass="brand"/>
+            <Label text="Evaluator" styleClass="brand-sub"/>
+            <Region styleClass="sidebar-gap"/>
+
+            <ToggleButton fx:id="examsButton" text="Exams" toggleGroup="$navGroup" styleClass="nav-button" maxWidth="Infinity"/>
+            <ToggleButton fx:id="batchButton" text="Batch" toggleGroup="$navGroup" styleClass="nav-button" maxWidth="Infinity"/>
+            <ToggleButton fx:id="reviewButton" text="Review" toggleGroup="$navGroup" styleClass="nav-button" maxWidth="Infinity"/>
+            <ToggleButton fx:id="analyticsButton" text="Analytics" toggleGroup="$navGroup" styleClass="nav-button" maxWidth="Infinity"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <ToggleButton fx:id="settingsButton" text="Settings" toggleGroup="$navGroup" styleClass="nav-button" maxWidth="Infinity"/>
+            <Label fx:id="modeBadge" styleClass="badge" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane fx:id="contentArea" styleClass="content-area"/>
+    </center>
+</BorderPane>

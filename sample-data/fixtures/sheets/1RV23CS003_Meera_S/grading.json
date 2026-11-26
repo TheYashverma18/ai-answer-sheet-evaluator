@@ -1,0 +1,26 @@
+{
+  "questions": [
+    {
+      "question": "1",
+      "points": [
+        { "pointIndex": 0, "status": "PARTIAL", "marksAwarded": 0.5,
+          "evidence": "Polymorphism means [illegible] forms", "itemIds": ["p1-q1-i1"] },
+        { "pointIndex": 1, "status": "MISSING", "marksAwarded": 0, "evidence": "", "itemIds": [] },
+        { "pointIndex": 2, "status": "PARTIAL", "marksAwarded": 0.5,
+          "evidence": "overriding", "itemIds": ["p1-q1-i2"] },
+        { "pointIndex": 3, "status": "MISSING", "marksAwarded": 0, "evidence": "", "itemIds": [] }
+      ],
+      "errors": [
+        { "kind": "MISSING", "comment": "Overloading not found in the readable text.", "marksDeducted": 1.5, "itemIds": [] },
+        { "kind": "MISSING", "comment": "No example found.", "marksDeducted": 1, "itemIds": [] }
+      ],
+      "confidence": 0.35,
+      "feedback": "Much of the answer is unreadable; please check the original sheet.",
+      "alternativeAnswer": false
+    }
+  ],
+  "strengths": [],
+  "improvements": ["Write clearly so the answer can be read", "Attempt every question"],
+  "suspicious": false,
+  "suspiciousReason": ""
+}

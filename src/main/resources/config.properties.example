@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------------------
+# AI Answer Sheet Evaluator: configuration
+#
+# Copy this file to "config.properties" in the project folder and edit it there.
+# config.properties is git-ignored. Every key below is also the built-in default.
+#
+# The Gemini API key is NOT stored here. Set the GEMINI_API_KEY environment
+# variable instead (see README).
+# ---------------------------------------------------------------------------
+
+# --- Gemini ---------------------------------------------------------------
+# Default model: a stable Gemini Flash model that is on the free tier.
+# Verify the name is still current before a demo:
+#   models:            https://ai.google.dev/gemini-api/docs/models
+#   free tier column:  https://ai.google.dev/gemini-api/docs/pricing
+#   your daily limits: https://aistudio.google.com/rate-limit
+gemini.model=gemini-3.8-flash
+# Empty = not sent. Gemini 3.6+ ignores temperature (deprecated by Google);
+# only set this (e.g. 0) if you switch to an older model.
+gemini.temperature=
+# Empty = model default. Note: gemini-3.8-flash does not accept "minimal".
+gemini.thinkingLevel=
+gemini.maxOutputTokens=8192
+# Used for the single retry when a response is cut off or invalid JSON.
+gemini.retryMaxOutputTokens=32768
+gemini.timeoutSeconds=180
+
+# --- AI layer -------------------------------------------------------------
+# true = return saved JSON fixtures instead of calling Gemini (safe offline demo).
+ai.mockMode=true
+ai.mockFixturesDir=sample-data/fixtures
+# Fake "thinking time" per mock call, so the batch screen looks realistic.
+ai.mockDelayMs=300
+ai.requestsPerMinute=8
+ai.backoff.initialSeconds=5
+ai.backoff.maxRetries=5
+
+# --- Batch ----------------------------------------------------------------
+batch.maxSize=100
+batch.workers=2
+# true = one Step A call per sheet instead of one per page (fewer calls, rougher boxes).
+batch.wholeSheetMode=false
+
+# --- Grading --------------------------------------------------------------
+# KEEP_BEST or KEEP_LAST when a question is answered twice.
+grading.duplicateRule=KEEP_BEST
+grading.confidenceThreshold=0.6
+grading.evidenceSimilarity=0.8
+
+# --- Rendering and scan quality -------------------------------------------
+render.dpi=200
+render.maxLongEdge=2000
+quality.minShortEdgePx=1000
+quality.minEffectiveDpi=100
+# Fraction of dark pixels below which a page counts as blank.
+quality.minInkRatio=0.002
+# Blur check: the page is converted to grayscale, downscaled to this long edge,
+# and the variance of the Laplacian is measured. Lower variance = blurrier.
+quality.blurSampleLongEdge=1000
+quality.minBlurScore=60
+quality.legibilityThreshold=0.5
+
+# --- Storage --------------------------------------------------------------
+# Database, page-image cache and logs. Keep this OUTSIDE OneDrive/Dropbox.
+data.dir=${user.home}/AnswerSheetEvaluator

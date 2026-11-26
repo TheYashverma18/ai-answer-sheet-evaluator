@@ -1,0 +1,121 @@
+{
+  "questions": [
+    {
+      "question": "1",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 1,
+          "evidence": "Polymorphism means one interface, many forms.", "itemIds": ["p1-q1-i1"] },
+        { "pointIndex": 1, "status": "PARTIAL", "marksAwarded": 0.5,
+          "evidence": "same method name with different parameters in one class. It is decided at runtime.", "itemIds": ["p1-q1-i2"] },
+        { "pointIndex": 2, "status": "FULL", "marksAwarded": 1.5,
+          "evidence": "a subclass redefines a method of its parent class. The JVM picks the method at runtime", "itemIds": ["p1-q1-i3"] },
+        { "pointIndex": 3, "status": "FULL", "marksAwarded": 1,
+          "evidence": "Shape s = new Circle(); s.draw(); calls the draw method of Circle.", "itemIds": ["p3-q1-i1"] }
+      ],
+      "errors": [
+        { "kind": "WRONG", "comment": "Overloading is resolved at compile time, not runtime.", "marksDeducted": 1,
+          "itemIds": ["p1-q1-i2"] }
+      ],
+      "confidence": 0.9,
+      "feedback": "Clear definition, overriding and example. Overloading is compile-time polymorphism, not runtime.",
+      "alternativeAnswer": false
+    },
+    {
+      "question": "2",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 1,
+          "evidence": "T_{rot} = \\frac{1}{2} \\times \\frac{60}{N}", "itemIds": ["p2-q2-i1"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 1,
+          "evidence": "= \\frac{1}{2} \\times \\frac{60}{7200}", "itemIds": ["p2-q2-i2"] },
+        { "pointIndex": 2, "status": "PARTIAL", "marksAwarded": 1,
+          "evidence": "= \\frac{1}{2} \\times 0.0833", "itemIds": ["p2-q2-i3", "p2-q2-i4"] },
+        { "pointIndex": 3, "status": "MISSING", "marksAwarded": 0,
+          "evidence": "= 0.0417\\ s = 41.7\\ ms", "itemIds": ["p2-q2-i4"] }
+      ],
+      "errors": [
+        { "kind": "WRONG", "comment": "60/7200 is 0.00833, not 0.0833.", "marksDeducted": 1,
+          "itemIds": ["p2-q2-i3"] },
+        { "kind": "WRONG", "comment": "Final answer should be 4.17 ms; halving step itself is correct.", "marksDeducted": 1,
+          "itemIds": ["p2-q2-i4"] }
+      ],
+      "confidence": 0.86,
+      "feedback": "Correct formula and substitution. A division slip made the answer ten times too large; method marks given for the halving step (error carried forward).",
+      "alternativeAnswer": false
+    },
+    {
+      "question": "3",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 2,
+          "evidence": "curr.next = prev;", "itemIds": ["p1-q3-i1"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 1,
+          "evidence": "while (curr != null) {", "itemIds": ["p1-q3-i1"] },
+        { "pointIndex": 2, "status": "FULL", "marksAwarded": 1,
+          "evidence": "return prev;", "itemIds": ["p1-q3-i1"] },
+        { "pointIndex": 3, "status": "FULL", "marksAwarded": 1,
+          "evidence": "Time complexity: O(n), we visit each node once.", "itemIds": ["p1-q3-i2"] }
+      ],
+      "errors": [],
+      "confidence": 0.93,
+      "feedback": "Correct iterative reversal that handles empty and single-node lists. The missing semicolon is a minor slip and costs no marks.",
+      "alternativeAnswer": true
+    },
+    {
+      "question": "4",
+      "points": [
+        { "pointIndex": 0, "status": "PARTIAL", "marksAwarded": 1,
+          "evidence": "Root 50 with children 30 and 70 is correct, but 60 is drawn under 30 and 40 under 70.", "itemIds": ["p2-q4-i1"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 2,
+          "evidence": "All seven values 50, 30, 70, 20, 60, 40, 80 are labelled.", "itemIds": ["p2-q4-i1"] },
+        { "pointIndex": 2, "status": "MISSING", "marksAwarded": 0,
+          "evidence": "", "itemIds": [] }
+      ],
+      "errors": [
+        { "kind": "WRONG", "comment": "40 and 60 are swapped; breaks BST ordering.", "marksDeducted": 1,
+          "itemIds": ["p2-q4-i1"] },
+        { "kind": "MISSING", "comment": "Diagram has no title or caption.", "marksDeducted": 1,
+          "itemIds": [] }
+      ],
+      "confidence": 0.78,
+      "feedback": "Good overall shape, but 40 and 60 are in each other's place, so the tree is not a valid BST.",
+      "alternativeAnswer": false
+    },
+    {
+      "question": "5a",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 1,
+          "evidence": "A stack is a linear data structure", "itemIds": ["p3-q5a-i1"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 1,
+          "evidence": "follows LIFO (last in, first out) order.", "itemIds": ["p3-q5a-i1"] }
+      ],
+      "errors": [],
+      "confidence": 0.97,
+      "feedback": "Correct and complete definition.",
+      "alternativeAnswer": false
+    },
+    {
+      "question": "5b",
+      "points": [
+        { "pointIndex": 0, "status": "FULL", "marksAwarded": 1.5,
+          "evidence": "Undo operation in text editors.", "itemIds": ["p3-q5b-i1"] },
+        { "pointIndex": 1, "status": "FULL", "marksAwarded": 1.5,
+          "evidence": "Managing function calls during recursion.", "itemIds": ["p3-q5b-i1"] }
+      ],
+      "errors": [],
+      "confidence": 0.96,
+      "feedback": "Two valid applications.",
+      "alternativeAnswer": false
+    }
+  ],
+  "strengths": [
+    "Correct, efficient linked-list reversal with complexity stated",
+    "Clear definitions of polymorphism and stacks",
+    "Good method in the numerical problem"
+  ],
+  "improvements": [
+    "Check arithmetic in numerical steps (60/7200)",
+    "Revise compile-time vs runtime polymorphism",
+    "Verify BST ordering and always title diagrams"
+  ],
+  "suspicious": false,
+  "suspiciousReason": ""
+}

@@ -1,0 +1,65 @@
+{
+  "questions": [
+    {
+      "number": "1", "subPart": "", "type": "THEORY", "maxMarks": 5,
+      "text": "What is polymorphism? Explain with an example.",
+      "points": [
+        { "text": "Definition: one interface, many forms", "marks": 1 },
+        { "text": "Method overloading (compile-time polymorphism) explained", "marks": 1.5 },
+        { "text": "Method overriding (runtime polymorphism) explained", "marks": 1.5 },
+        { "text": "Relevant example", "marks": 1 }
+      ],
+      "referenceDiagramPage": 0, "referenceDiagramBox": []
+    },
+    {
+      "number": "2", "subPart": "", "type": "NUMERICAL", "maxMarks": 5,
+      "text": "A hard disk spins at 7200 RPM. Calculate its average rotational latency in milliseconds.",
+      "points": [
+        { "text": "Formula: average latency = 1/2 x (60 / RPM)", "marks": 1 },
+        { "text": "Correct substitution of 7200 RPM", "marks": 1 },
+        { "text": "Correct working (60/7200 = 0.00833 s, halved)", "marks": 2 },
+        { "text": "Final answer 4.17 ms with unit", "marks": 1 }
+      ],
+      "referenceDiagramPage": 0, "referenceDiagramBox": []
+    },
+    {
+      "number": "3", "subPart": "", "type": "CODE", "maxMarks": 5,
+      "text": "Write a function to reverse a singly linked list and state its time complexity.",
+      "points": [
+        { "text": "Correct logic: re-points each next pointer to the previous node", "marks": 2 },
+        { "text": "Handles edge cases: empty list and single node", "marks": 1 },
+        { "text": "Returns the new head", "marks": 1 },
+        { "text": "Time complexity O(n)", "marks": 1 }
+      ],
+      "referenceDiagramPage": 0, "referenceDiagramBox": []
+    },
+    {
+      "number": "4", "subPart": "", "type": "DIAGRAM", "maxMarks": 5,
+      "text": "Insert 50, 30, 70, 20, 40, 60, 80 (in this order) into an empty binary search tree. Draw the final tree.",
+      "points": [
+        { "text": "Correct structure: BST ordering and parent/child links", "marks": 2 },
+        { "text": "All seven node values labelled", "marks": 2 },
+        { "text": "Title or caption for the diagram", "marks": 1 }
+      ],
+      "referenceDiagramPage": 2, "referenceDiagramBox": [120, 200, 480, 800]
+    },
+    {
+      "number": "5", "subPart": "a", "type": "THEORY", "maxMarks": 2,
+      "text": "Define a stack.",
+      "points": [
+        { "text": "Linear data structure", "marks": 1 },
+        { "text": "Follows LIFO order", "marks": 1 }
+      ],
+      "referenceDiagramPage": 0, "referenceDiagramBox": []
+    },
+    {
+      "number": "5", "subPart": "b", "type": "THEORY", "maxMarks": 3,
+      "text": "Give two applications of a stack.",
+      "points": [
+        { "text": "First valid application", "marks": 1.5 },
+        { "text": "Second valid application", "marks": 1.5 }
+      ],
+      "referenceDiagramPage": 0, "referenceDiagramBox": []
+    }
+  ]
+}

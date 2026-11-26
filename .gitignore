@@ -1,0 +1,28 @@
+# Build output
+target/
+
+# Local config and secrets: NEVER commit these
+config.properties
+*.env
+.env*
+secrets/
+*.key
+
+# Local data (the app keeps its DB in ~/AnswerSheetEvaluator, but just in case)
+*.mv.db
+*.trace.db
+logs/
+output/
+
+# Maven wrapper jar (the only-script wrapper downloads Maven itself)
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs and OS files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
