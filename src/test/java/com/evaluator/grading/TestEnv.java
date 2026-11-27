@@ -28,18 +28,18 @@ import java.util.function.Supplier;
  * A complete app (all services) on an in-memory database and a temporary data folder, with a
  * fake AI that counts calls and can be told to fail. Used by the pipeline and re-grade tests.
  */
-final class TestEnv implements AutoCloseable {
+public final class TestEnv implements AutoCloseable {
 
     /** Mock AI that counts calls per kind and can throw on demand. */
-    static final class CountingAi implements AiClient {
-        final MockAiClient mock = new MockAiClient(FixtureSheets.FIXTURES, 0);
-        final AtomicInteger rubricCalls = new AtomicInteger();
-        final AtomicInteger transcribeCalls = new AtomicInteger();
-        final AtomicInteger gradeCalls = new AtomicInteger();
-        volatile Supplier<RuntimeException> failGrading;
-        volatile Supplier<RuntimeException> failTranscription;
+    public static final class CountingAi implements AiClient {
+        public final MockAiClient mock = new MockAiClient(FixtureSheets.FIXTURES, 0);
+        public final AtomicInteger rubricCalls = new AtomicInteger();
+        public final AtomicInteger transcribeCalls = new AtomicInteger();
+        public final AtomicInteger gradeCalls = new AtomicInteger();
+        public volatile Supplier<RuntimeException> failGrading;
+        public volatile Supplier<RuntimeException> failTranscription;
         /** Simulates the app dying mid-call: an Error escapes every catch block, like a power cut. */
-        volatile boolean crashDuringGrading;
+        public volatile boolean crashDuringGrading;
 
         @Override
         public AiResult<RubricResponse> generateRubric(RubricRequest r) {
@@ -76,17 +76,17 @@ final class TestEnv implements AutoCloseable {
     }
 
     /** Thrown to imitate the process dying; not an Exception, so nothing catches it. */
-    static final class SimulatedCrash extends Error {
-        SimulatedCrash() {
+    public static final class SimulatedCrash extends Error {
+        public SimulatedCrash() {
             super("simulated crash");
         }
     }
 
-    final Path dataDir;
-    final CountingAi ai = new CountingAi();
-    final AppContext ctx;
+    public final Path dataDir;
+    public final CountingAi ai = new CountingAi();
+    public final AppContext ctx;
 
-    TestEnv(Path tempDir) {
+    public TestEnv(Path tempDir) {
         this.dataDir = tempDir;
         Properties p = new Properties();
         p.setProperty("data.dir", tempDir.resolve("data").toString());
@@ -97,7 +97,7 @@ final class TestEnv implements AutoCloseable {
     }
 
     /** An exam with the fixture rubric, approved. */
-    Exam examWithApprovedRubric() {
+    public Exam examWithApprovedRubric() {
         Exam exam = ctx.exams().insert(Exam.create("Internal Test 1", "Computer Science", 25, "Java only"));
         ctx.rubrics().save(exam.id(), FixtureSheets.rubric());
         ctx.rubrics().approve(exam.id());
@@ -105,7 +105,7 @@ final class TestEnv implements AutoCloseable {
     }
 
     /** Copies a sample sheet PDF into the temp folder and queues it. */
-    SheetJob addSheet(Exam exam, String sheetKey) throws IOException {
+    public SheetJob addSheet(Exam exam, String sheetKey) throws IOException {
         Path source = Path.of("sample-data", "sheets", sheetKey + ".pdf");
         Path copy = dataDir.resolve("in").resolve(sheetKey + ".pdf");
         Files.createDirectories(copy.getParent());

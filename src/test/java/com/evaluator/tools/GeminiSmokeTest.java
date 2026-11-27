@@ -46,6 +46,33 @@ public final class GeminiSmokeTest {
         }
 
         try (AppContext ctx = AppContext.createWith(config, Database.openInMemory("smoke"))) {
+            try {
+                run(ctx, sheet);
+            } catch (Exception e) {
+                System.out.println("\nSTOPPED: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            } finally {
+                dumpRawResponses(ctx);
+            }
+        }
+    }
+
+    /** Saves every raw AI response (and error) of this run into target/smoke, even after a failure. */
+    private static void dumpRawResponses(AppContext ctx) throws java.io.IOException {
+        Path dump = Path.of("target", "smoke");
+        Files.createDirectories(dump);
+        int n = 0;
+        for (long examId = 1; examId <= 2; examId++) {
+            for (AiCallLogRepository.AiCallLog log : ctx.aiCallLog().findByExam(examId)) {
+                Path file = dump.resolve(String.format("%02d-%s.json", ++n, log.callKind()));
+                Files.writeString(file, "finish=" + log.finishReason() + " error=" + log.error() + "\n"
+                        + (log.rawResponse() == null ? "" : log.rawResponse()));
+            }
+        }
+        System.out.println("Raw responses saved in " + dump.toAbsolutePath() + " (" + n + " files)");
+    }
+
+    private static void run(AppContext ctx, String sheet) throws Exception {
+        {
             System.out.println("Model: " + ctx.aiClient().modelName());
 
             // 1. Rubric from the sample question paper + answer key.
@@ -84,7 +111,7 @@ public final class GeminiSmokeTest {
             System.out.printf("  Total: %.1f (mock fixtures give 20 for Asha)%n", total);
 
             List<AiCallLogRepository.AiCallLog> calls = ctx.aiCallLog().findBySheet(job.id());
-            System.out.println("\nAPI calls for the sheet: " + calls.size() + " (raw responses are in ai_call_log)");
+            System.out.println("\nAPI calls for the sheet: " + calls.size());
         }
     }
 }

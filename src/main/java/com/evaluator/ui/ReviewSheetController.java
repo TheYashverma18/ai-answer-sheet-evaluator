@@ -153,6 +153,9 @@ public class ReviewSheetController {
         updateTotal();
         statusBox.getChildren().setAll(Chips.status(statusOf()));
         sheetFlagsPane.getChildren().clear();
+        if (ctx.isMockMode()) {
+            sheetFlagsPane.getChildren().add(Chips.chip("Mock mode: demo marks, not read from this sheet", "chip-flag-red"));
+        }
         for (Flag f : view.job().flags()) {
             sheetFlagsPane.getChildren().add(Chips.flag(f));
         }

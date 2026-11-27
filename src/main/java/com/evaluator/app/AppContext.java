@@ -7,6 +7,8 @@ import com.evaluator.ai.MockAiClient;
 import com.evaluator.ai.PromptLoader;
 import com.evaluator.ai.RateLimiter;
 import com.evaluator.ai.Sleeper;
+import com.evaluator.batch.BatchManager;
+import com.evaluator.batch.FileIntake;
 import com.evaluator.config.AppConfig;
 import com.evaluator.db.AiCallLogRepository;
 import com.evaluator.db.AppStateRepository;
@@ -71,6 +73,8 @@ public final class AppContext implements AutoCloseable {
     private final RegradeService regradeService;
     private final ReviewService reviewService;
     private final PdfExportService pdfExportService;
+    private final FileIntake fileIntake;
+    private final BatchManager batchManager;
 
     /** Set by the main window once it exists; screens use it to move between each other. */
     private Navigator navigator;
@@ -111,6 +115,8 @@ public final class AppContext implements AutoCloseable {
         this.regradeService = new RegradeService(gradingService, sheetJobs, exams, rubrics, transcripts, results);
         this.reviewService = new ReviewService(sheetJobs, exams, rubrics, results, overrides, transcripts, gradingService);
         this.pdfExportService = new PdfExportService(reviewService, pageImages, renderer);
+        this.fileIntake = new FileIntake(sheetJobs, config.dataDir(), config.batchMaxSize());
+        this.batchManager = new BatchManager(sheetJobs, pipeline, appState, config.batchWorkers(), Clock.systemUTC());
     }
 
     /** Opens the real file database in {@code data.dir}. */
@@ -122,6 +128,8 @@ public final class AppContext implements AutoCloseable {
         if (requeued > 0) {
             log.info("Re-queued {} sheet(s) left unfinished by the last session", requeued);
         }
+        // Continue a batch that was running (or waiting for the quota reset) when the app closed.
+        context.batchManager.restoreAfterRestart();
         return context;
     }
 
@@ -170,6 +178,8 @@ public final class AppContext implements AutoCloseable {
     public RegradeService regradeService()    { return regradeService; }
     public ReviewService reviewService()      { return reviewService; }
     public PdfExportService pdfExportService() { return pdfExportService; }
+    public FileIntake fileIntake()            { return fileIntake; }
+    public BatchManager batchManager()        { return batchManager; }
     public Navigator navigator()              { return navigator; }
 
     void setNavigator(Navigator navigator) {
@@ -183,6 +193,7 @@ public final class AppContext implements AutoCloseable {
 
     @Override
     public void close() {
+        batchManager.close();   // stop workers first; unfinished sheets are re-queued on the next start
         database.close();
     }
 }

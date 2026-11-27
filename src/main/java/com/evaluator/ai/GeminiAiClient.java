@@ -16,7 +16,10 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.request.ResponseFormatType;
+import dev.langchain4j.model.chat.request.json.JsonArraySchema;
+import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import dev.langchain4j.model.chat.request.json.JsonSchema;
+import dev.langchain4j.model.chat.request.json.JsonSchemaElement;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
@@ -208,10 +211,35 @@ public class GeminiAiClient implements AiClient {
         }
     }
 
-    /** JSON schema generated from a response record (cached; the records never change). */
+    /**
+     * JSON schema generated from a response record (cached; the records never change).
+     *
+     * <p>LangChain4j marks no field as required, and Gemini then leaves fields out (it skipped
+     * maxMarks and points in live tests). So every field of every object is made required.
+     */
     static JsonSchema schemaFor(Class<?> type) {
-        return SCHEMAS.computeIfAbsent(type, t -> JsonSchemas.jsonSchemaFrom(t)
-                .orElseThrow(() -> new IllegalStateException("Cannot build a JSON schema for " + t)));
+        return SCHEMAS.computeIfAbsent(type, t -> {
+            JsonSchema generated = JsonSchemas.jsonSchemaFrom(t)
+                    .orElseThrow(() -> new IllegalStateException("Cannot build a JSON schema for " + t));
+            return JsonSchema.builder().name(generated.name()).rootElement(requireAll(generated.rootElement())).build();
+        });
+    }
+
+    /** Copies a schema element with every object property marked required, all the way down. */
+    static JsonSchemaElement requireAll(JsonSchemaElement element) {
+        if (element instanceof JsonObjectSchema obj) {
+            Map<String, JsonSchemaElement> props = new java.util.LinkedHashMap<>();
+            obj.properties().forEach((name, child) -> props.put(name, requireAll(child)));
+            return JsonObjectSchema.builder()
+                    .description(obj.description())
+                    .addProperties(props)
+                    .required(new ArrayList<>(props.keySet()))
+                    .build();
+        }
+        if (element instanceof JsonArraySchema arr) {
+            return JsonArraySchema.builder().description(arr.description()).items(requireAll(arr.items())).build();
+        }
+        return element;
     }
 
     private static ImageContent image(BufferedImage image, int maxEdge) {

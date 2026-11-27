@@ -92,6 +92,7 @@ public class AiCallExecutor {
             } catch (RuntimeException e) {
                 Failure failure = classify(e);
                 record(kind, examId, sheetId, "?", null, null, failure + ": " + e.getMessage(), start);
+                log.warn("{} call failed, classified as {}: {}", kind, failure, details(e));
                 switch (failure) {
                     case DAILY_QUOTA -> throw dailyQuota();
                     case RATE_LIMIT, TEMPORARY -> {
@@ -179,6 +180,15 @@ public class AiCallExecutor {
         } catch (RuntimeException e) {
             log.warn("Could not store AI call log", e);   // logging must never break grading
         }
+    }
+
+    /** Every message in the cause chain (the API's error body is usually in a cause), up to 1500 chars. */
+    private static String details(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        for (Throwable t = e; t != null && sb.length() < 1500; t = t.getCause()) {
+            sb.append(t.getClass().getSimpleName()).append(": ").append(t.getMessage()).append(" | ");
+        }
+        return sb.length() > 1500 ? sb.substring(0, 1500) + "..." : sb.toString();
     }
 
     private static String shortMessage(Throwable e) {

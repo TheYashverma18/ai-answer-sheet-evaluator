@@ -20,9 +20,9 @@ gemini.model=gemini-3.8-flash
 gemini.temperature=
 # Empty = model default. Note: gemini-3.8-flash does not accept "minimal".
 gemini.thinkingLevel=
-gemini.maxOutputTokens=8192
-# Used for the single retry when a response is cut off or invalid JSON.
-gemini.retryMaxOutputTokens=32768
+gemini.maxOutputTokens=32768
+# Gemini's thinking counts towards this limit. Used for the single retry when a response is cut off or invalid JSON.
+gemini.retryMaxOutputTokens=65536
 gemini.timeoutSeconds=180
 
 # --- AI layer -------------------------------------------------------------

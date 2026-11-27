@@ -32,3 +32,12 @@ What to return:
 
 Rules by question type:
 {{typeRules}}
+
+Reply with ONLY this JSON shape (no other text):
+{"questions": [
+  {"question": "1",
+   "points": [{"pointIndex": 0, "status": "FULL", "marksAwarded": 1, "evidence": "exact quote", "itemIds": ["p1-q1-i1"]}],
+   "errors": [{"kind": "WRONG", "comment": "short comment", "marksDeducted": 1, "itemIds": ["p1-q1-i2"]}],
+   "confidence": 0.9, "feedback": "one or two sentences", "alternativeAnswer": false}
+ ],
+ "strengths": ["..."], "improvements": ["..."], "suspicious": false, "suspiciousReason": ""}

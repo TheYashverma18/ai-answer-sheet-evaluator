@@ -54,6 +54,17 @@ public class MainLayoutController {
         navigator.setOnSectionChanged(view -> select(buttons.get(view)));
 
         showModeBadge();
+        // When a batch finishes: desktop notification with the summary.
+        ctx.batchManager().addFinishListener(examId -> javafx.application.Platform.runLater(() -> {
+            String name = ctx.exams().findById(examId).map(com.evaluator.model.Exam::name).orElse("Batch");
+            long total = ctx.sheetJobs().findByExam(examId).size();
+            var rows = ctx.reviewService().inbox(examId);
+            long ready = rows.stream().filter(r -> r.status() == com.evaluator.review.ReviewService.InboxStatus.READY).count();
+            long attention = rows.stream().filter(r -> r.status() == com.evaluator.review.ReviewService.InboxStatus.NEEDS_ATTENTION).count();
+            long failed = rows.stream().filter(r -> r.status() == com.evaluator.review.ReviewService.InboxStatus.FAILED).count();
+            com.evaluator.batch.Notifier.notify(name + ": batch finished",
+                    total + " checked · " + ready + " ready · " + attention + " need attention · " + failed + " failed");
+        }));
         navigator.show(View.EXAMS);
     }
 

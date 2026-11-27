@@ -45,10 +45,19 @@ public class AiCallLogRepository {
     }
 
     public List<AiCallLog> findBySheet(long sheetId) {
+        return find("SELECT * FROM ai_call_log WHERE sheet_id = ? ORDER BY id", sheetId);
+    }
+
+    /** Every call made for an exam (rubric generation and all its sheets). */
+    public List<AiCallLog> findByExam(long examId) {
+        return find("SELECT * FROM ai_call_log WHERE exam_id = ? ORDER BY id", examId);
+    }
+
+    private List<AiCallLog> find(String sql, long id) {
         List<AiCallLog> logs = new ArrayList<>();
         try (Connection c = db.connect();
-             PreparedStatement ps = c.prepareStatement("SELECT * FROM ai_call_log WHERE sheet_id = ? ORDER BY id")) {
-            ps.setLong(1, sheetId);
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     logs.add(new AiCallLog(

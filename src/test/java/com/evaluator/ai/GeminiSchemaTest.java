@@ -32,6 +32,15 @@ class GeminiSchemaTest {
     }
 
     @Test
+    void everyFieldIsRequiredSoGeminiCannotSkipIt() {
+        String schema = GeminiAiClient.schemaFor(RubricResponse.class).rootElement().toString();
+
+        assertTrue(schema.contains("maxMarks") && schema.contains("required = [number, subPart, text, maxMarks"),
+                "maxMarks and points were skipped by Gemini when optional: " + schema);
+        assertTrue(!schema.contains("required = []"), "no object may have an empty required list");
+    }
+
+    @Test
     void codeFencesAreStripped() {
         assertEquals("{\"a\":1}", GeminiAiClient.stripCodeFence("```json\n{\"a\":1}\n```"));
         assertEquals("{\"a\":1}", GeminiAiClient.stripCodeFence("  {\"a\":1} "));

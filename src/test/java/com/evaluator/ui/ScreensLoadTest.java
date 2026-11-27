@@ -83,6 +83,17 @@ class ScreensLoadTest {
     }
 
     @Test
+    void batchScreenListsTheExamsSheets() throws Exception {
+        assumeTrue(fxAvailable, "JavaFX can't start here (no display)");
+        int rows = onFxThread(() -> {
+            ctx.navigator().setCurrentExamId(demoExam.id());
+            ctx.navigator().show(com.evaluator.app.Navigator.View.BATCH);
+            return ((TableView<?>) find(content(), TableView.class)).getItems().size();
+        });
+        assertEquals(3, rows);
+    }
+
+    @Test
     void settingsLoads() throws Exception {
         assertNotNull(load("/fxml/Settings.fxml"));
     }

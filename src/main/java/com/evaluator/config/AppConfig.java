@@ -63,6 +63,27 @@ public final class AppConfig {
         return base;
     }
 
+    /**
+     * Saves one setting into the local {@code config.properties} (created if missing), keeping
+     * the other settings in it. Takes effect the next time the app starts.
+     */
+    public static void saveLocalSetting(Path file, String key, String value) {
+        Properties local = new Properties();
+        if (Files.isRegularFile(file)) {
+            try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                local.load(r);
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not read " + file.toAbsolutePath(), e);
+            }
+        }
+        local.setProperty(key, value);
+        try (java.io.Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            local.store(w, "Local settings (git-ignored). Defaults: src/main/resources/config.properties.example");
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not write " + file.toAbsolutePath(), e);
+        }
+    }
+
     // ---- generic typed getters ------------------------------------------------
 
     public String getString(String key) {

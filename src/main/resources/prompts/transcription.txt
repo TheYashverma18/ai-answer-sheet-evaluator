@@ -47,3 +47,16 @@ Transcription rules (very important):
 
 Questions on this paper (hint only):
 {{questionHint}}
+
+Reply with ONLY this JSON shape (no other text). Keep transcriptions exact but do not repeat yourself.
+{"pages": [
+  {"page": 1, "rotation": 0, "legibility": 0.9, "answerSheet": true, "studentName": "", "usn": "",
+   "blocks": [
+     {"writtenLabel": "Q3", "guessedQuestion": "", "labelSource": "WRITTEN", "labelConfidence": 0.95,
+      "continuation": false,
+      "items": [
+        {"id": "p1-q3-i1", "type": "TEXT", "box2d": [110, 90, 400, 880], "text": "transcribed text",
+         "language": "", "diagram": null, "tableRows": []}
+      ]}
+   ]}
+]}

@@ -29,7 +29,7 @@ public class Navigator {
      */
     public enum View {
         EXAMS("Exams", "/fxml/ExamList.fxml", 4),
-        BATCH("Batch", null, 5),
+        BATCH("Batch", "/fxml/Batch.fxml", 5),
         REVIEW("Review", "/fxml/ReviewInbox.fxml", 4),
         ANALYTICS("Analytics", null, 6),
         SETTINGS("Settings", "/fxml/Settings.fxml", 1);

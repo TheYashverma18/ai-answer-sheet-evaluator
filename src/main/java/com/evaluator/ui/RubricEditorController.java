@@ -260,7 +260,12 @@ public class RubricEditorController {
         Exam e = ctx.exams().findById(exam.id()).orElse(exam);
         int graded = ctx.regradeService().gradedSheets(e.id()).size();
         statusLabel.setText((e.rubricApproved() ? "Approved (version " + e.rubricVersion() + ")" : "Draft: not approved yet")
-                + (graded > 0 ? "  ·  " + graded + " sheet(s) already graded" : ""));
+                + (graded > 0 ? "  ·  " + graded + " sheet(s) already graded" : "")
+                + (ctx.isMockMode() ? "  ·  MOCK MODE: AI drafts are the saved demo rubric, not read from your PDFs" : ""));
+        statusLabel.getStyleClass().removeAll("error-text");
+        if (ctx.isMockMode()) {
+            statusLabel.getStyleClass().add("error-text");
+        }
     }
 
     private static Label message(String text, String style) {

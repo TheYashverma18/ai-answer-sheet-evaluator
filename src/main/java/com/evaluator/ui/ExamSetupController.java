@@ -117,6 +117,16 @@ public class ExamSetupController {
 
     @FXML
     private void saveAndGenerate() {
+        if (ctx.isMockMode()) {
+            int choice = Dialogs.choose("Mock mode is on",
+                    "In mock mode the AI does NOT read your PDFs. You will get the saved demo rubric "
+                            + "(polymorphism, disk latency, linked list, BST, stack), not one made from your paper.\n\n"
+                            + "To use your own paper: Settings > untick Mock mode, then restart the app.",
+                    "Cancel", "Use the demo rubric anyway");
+            if (choice != 1) {
+                return;
+            }
+        }
         Exam saved = saveExam();
         if (saved == null) {
             return;

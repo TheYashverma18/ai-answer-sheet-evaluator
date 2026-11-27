@@ -29,3 +29,11 @@ For each question give:
   0-1000 with the origin at the top-left of that page. Otherwise use 0 and [].
 
 Do not invent questions that are not on the paper. If marks are not printed, share the total sensibly.
+
+Reply with ONLY this JSON shape (no other text):
+{"questions": [
+  {"number": "1", "subPart": "", "text": "question text", "maxMarks": 5, "type": "THEORY",
+   "points": [{"text": "definition of X", "marks": 1}, {"text": "example", "marks": 1}],
+   "referenceDiagramPage": 0, "referenceDiagramBox": []}
+]}
+Every question MUST have maxMarks and a non-empty points list whose marks add up to maxMarks.
