@@ -82,6 +82,11 @@
     -fx-text-fill: #f5c451;
 }
 
+.badge-nokey {
+    -fx-background-color: #4a1d1d;
+    -fx-text-fill: #ff9b9b;
+}
+
 .badge-live {
     -fx-background-color: #123a27;
     -fx-text-fill: #6fe0a5;

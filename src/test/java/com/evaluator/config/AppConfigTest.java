@@ -19,7 +19,7 @@ class AppConfigTest {
         AppConfig config = AppConfig.load(null);
 
         assertEquals("gemini-3.8-flash", config.geminiModel());
-        assertTrue(config.mockMode(), "mock mode is on by default so nothing calls the API by accident");
+        assertFalse(config.mockMode(), "real Gemini by default; mock is a developer/testing option");
         assertEquals(100, config.batchMaxSize());
         assertEquals(2, config.batchWorkers());
         assertFalse(config.wholeSheetMode());

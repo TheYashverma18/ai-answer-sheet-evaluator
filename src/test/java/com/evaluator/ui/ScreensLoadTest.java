@@ -58,6 +58,7 @@ class ScreensLoadTest {
         Properties p = new Properties();
         p.setProperty("data.dir", temp.resolve("data").toString());
         p.setProperty("ai.mockDelayMs", "0");
+        p.setProperty("ai.mockMode", "true");   // tests never call the real API
         ctx = AppContext.createWith(AppConfig.withOverrides(p), Database.openInMemory("screens-test"));
         demoExam = new DemoDataService(ctx).load();
         if (fxAvailable) {

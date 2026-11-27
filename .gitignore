@@ -26,3 +26,6 @@ output/
 .settings/
 .DS_Store
 Thumbs.db
+
+# Release zips
+dist/

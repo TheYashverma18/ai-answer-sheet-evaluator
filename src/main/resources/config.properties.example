@@ -26,8 +26,9 @@ gemini.retryMaxOutputTokens=65536
 gemini.timeoutSeconds=180
 
 # --- AI layer -------------------------------------------------------------
-# true = return saved JSON fixtures instead of calling Gemini (safe offline demo).
-ai.mockMode=true
+# Developer/testing option, not shown in the app: true = return saved demo JSON fixtures
+# instead of calling Gemini (they do NOT read your PDFs). Leave false for real use.
+ai.mockMode=false
 ai.mockFixturesDir=sample-data/fixtures
 # Fake "thinking time" per mock call, so the batch screen looks realistic.
 ai.mockDelayMs=300

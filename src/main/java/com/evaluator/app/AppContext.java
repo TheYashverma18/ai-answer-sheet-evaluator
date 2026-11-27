@@ -150,18 +150,21 @@ public final class AppContext implements AutoCloseable {
     }
 
     /**
-     * Mock mode → saved fixtures. Live mode → Gemini; if the API key is missing the app still
-     * starts in mock mode (the sidebar badge and Settings show it) instead of crashing.
+     * Live Gemini when the API key is set. Without a key the app still opens, but AI actions
+     * stop with a clear message. (ai.mockMode=true is a hidden developer/testing option that
+     * returns saved demo fixtures; it is not offered in the app.)
      */
     private static AiClient createAiClient(AppConfig config) {
-        if (!config.mockMode()) {
-            if (config.geminiApiKey() != null) {
-                log.info("AI: Gemini model {}", config.geminiModel());
-                return new GeminiAiClient(config, new PromptLoader());
-            }
-            log.warn("ai.mockMode=false but GEMINI_API_KEY is not set. Falling back to mock mode.");
+        if (config.mockMode()) {
+            log.warn("ai.mockMode=true: using saved demo answers (developer option)");
+            return new MockAiClient(config.mockFixturesDir(), config.mockDelayMs());
         }
-        return new MockAiClient(config.mockFixturesDir(), config.mockDelayMs());
+        if (config.geminiApiKey() == null) {
+            log.warn("GEMINI_API_KEY is not set: AI actions are disabled until it is");
+            return new com.evaluator.ai.MissingKeyAiClient();
+        }
+        log.info("AI: Gemini model {}", config.geminiModel());
+        return new GeminiAiClient(config, new PromptLoader());
     }
 
     public AppConfig config()                 { return config; }
@@ -194,7 +197,12 @@ public final class AppContext implements AutoCloseable {
         this.navigator = navigator;
     }
 
-    /** True if the AI layer returns fixtures instead of calling Gemini. */
+    /** True when no API key is set (AI actions are disabled). */
+    public boolean isMissingKey() {
+        return "no-key".equals(aiClient.modelName());
+    }
+
+    /** True if the AI layer returns fixtures instead of calling Gemini (developer option only). */
     public boolean isMockMode() {
         return "mock".equals(aiClient.modelName());
     }

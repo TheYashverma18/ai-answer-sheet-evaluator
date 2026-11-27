@@ -91,6 +91,7 @@ public final class TestEnv implements AutoCloseable {
         Properties p = new Properties();
         p.setProperty("data.dir", tempDir.resolve("data").toString());
         p.setProperty("ai.mockDelayMs", "0");
+        p.setProperty("ai.mockMode", "true");   // tests never call the real API
         p.setProperty("ai.backoff.initialSeconds", "0");
         this.ctx = AppContext.createWith(AppConfig.withOverrides(p),
                 Database.openInMemory("env-" + UUID.randomUUID()), ai);

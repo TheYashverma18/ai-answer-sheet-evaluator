@@ -70,8 +70,11 @@ public class MainLayoutController {
 
     private void showModeBadge() {
         if (ctx.isMockMode()) {
-            modeBadge.setText("MOCK MODE");
+            modeBadge.setText("DEVELOPER MODE");
             modeBadge.getStyleClass().add("badge-mock");
+        } else if (ctx.isMissingKey()) {
+            modeBadge.setText("NO API KEY");
+            modeBadge.getStyleClass().add("badge-nokey");
         } else {
             modeBadge.setText("Gemini: " + ctx.aiClient().modelName());
             modeBadge.getStyleClass().add("badge-live");

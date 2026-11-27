@@ -41,11 +41,24 @@ public class MainApp extends Application {
                 getClass().getResource("/css/app.css")).toExternalForm());
 
         stage.setTitle("AI Answer Sheet Evaluator");
+        for (String size : new String[]{"256", "64", "32"}) {
+            var icon = getClass().getResourceAsStream("/icons/app-" + size + ".png");
+            if (icon != null) {
+                stage.getIcons().add(new javafx.scene.image.Image(icon));   // window + taskbar icon
+            }
+        }
         stage.setMinWidth(1000);
         stage.setMinHeight(650);
         stage.setScene(scene);
         stage.show();
         log.info("App started (AI: {})", ctx.aiClient().modelName());
+        if (ctx.isMissingKey()) {
+            Dialogs.info("Gemini API key needed", "The app can open your existing exams, but it cannot read "
+                    + "or grade anything until a Gemini API key is set.\n\n"
+                    + "1. Get a free key at https://aistudio.google.com/apikey\n"
+                    + "2. Run Install.bat again: it asks for the key\n"
+                    + "3. Start the app again");
+        }
     }
 
     @Override

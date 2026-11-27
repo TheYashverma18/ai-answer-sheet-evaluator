@@ -1,0 +1,43 @@
+AI ANSWER SHEET EVALUATOR - HOW TO INSTALL (Windows 10/11)
+==========================================================
+
+You do NOT need Java, Maven or any coding tools. Everything is inside this folder.
+
+STEP 1 - Get your free Gemini API key (1 minute, do this once)
+   1. Open https://aistudio.google.com/apikey and sign in with your Google account.
+   2. Click "Create API key" and copy it.
+   Use your OWN key, not someone else's: each key gets its own daily limit.
+
+STEP 2 - Install
+   1. Right-click the zip file > "Extract All..." > Extract.
+      (Do not run it from inside the zip.)
+   2. Open the extracted folder and double-click  Install.bat
+      - If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
+   3. When it asks, paste your API key and press Enter.
+   4. Wait for "Done!" and press any key to close the window.
+
+STEP 3 - Open the app
+   Double-click "AI Answer Sheet Evaluator" on your Desktop (or find it in the Start menu).
+
+FIRST USE
+   1. Exams > New exam: fill in the details, choose the question paper and answer key PDFs,
+      click "Save and generate rubric".
+   2. Check the rubric, fix anything, click "Approve rubric".
+   3. Batch > "Add PDFs..." (answer sheets, ideally named like 1RV23CS001_Asha_Rao.pdf) > Start.
+   4. Review > open a sheet > check the marks > "Approve and generate PDF".
+   5. Analytics > "Export marks to Excel".
+
+GOOD TO KNOW
+   - Free limit: about 20 AI requests per day per key. One answer sheet uses about
+     (number of pages + 1) requests, so roughly 3 sheets a day. When the limit is reached
+     the batch pauses and continues by itself the next day.
+   - Test with sample sheets, not real students' sheets: the free tier may use
+     uploaded data to improve Google's models.
+   - To change your key or update the app: run Install.bat again.
+   - Your exams and grades are stored in C:\Users\<you>\AnswerSheetEvaluator
+     (Settings > "Backup now" saves them to a zip).
+   - Only one copy of the app can be open at a time.
+   - To uninstall: delete the Desktop and Start-menu shortcuts and the folder
+     C:\Users\<you>\AppData\Local\Programs\AI Answer Sheet Evaluator
+
+The "source" folder contains the full code (for the viva). See source\README.md.

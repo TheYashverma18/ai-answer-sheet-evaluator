@@ -5,14 +5,13 @@ import com.evaluator.config.AppConfig;
 import com.evaluator.review.DemoDataService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 
 import java.nio.file.Path;
 
 /**
- * Settings screen: configuration, mock-mode switch, output folder, demo data, backup and restore.
+ * Settings screen: configuration, output folder, backup and restore.
  */
 public class SettingsController {
 
@@ -27,9 +26,8 @@ public class SettingsController {
     @FXML private Label wholeSheetLabel;
     @FXML private Label configFileLabel;
     @FXML private Label outputDirLabel;
-    @FXML private CheckBox mockModeBox;
     @FXML private Label backupLabel;
-    @FXML private Label mockHintLabel;
+    @FXML private javafx.scene.layout.VBox demoCard;
     @FXML private Button demoButton;
     @FXML private ProgressIndicator demoProgress;
     @FXML private Label demoLabel;
@@ -41,11 +39,12 @@ public class SettingsController {
     @FXML
     private void initialize() {
         AppConfig config = ctx.config();
-        aiModeLabel.setText(ctx.isMockMode() ? "Mock (saved JSON fixtures, no internet needed)" : "Live Gemini");
+        aiModeLabel.setText(ctx.isMockMode() ? "Developer mode: saved demo answers (ai.mockMode=true)"
+                : ctx.isMissingKey() ? "Not ready: no API key set" : "Live Gemini");
         modelLabel.setText(config.geminiModel());
         apiKeyLabel.setText(config.geminiApiKey() != null
                 ? "Set (GEMINI_API_KEY)"
-                : "Not set. Needed only when mock mode is off.");
+                : "Not set. Get a free key at aistudio.google.com/apikey, run Install.bat again, then restart.");
         dataDirLabel.setText(config.dataDir().toAbsolutePath().toString());
         rateLabel.setText(config.requestsPerMinute() + " requests per minute");
         workersLabel.setText(String.valueOf(config.batchWorkers()));
@@ -55,38 +54,9 @@ public class SettingsController {
                 ? configFile.toString()
                 : "Using built-in defaults (no config.properties found)");
         showOutputDir();
-        mockModeBox.setSelected(ctx.isMockMode());
-        if (!ctx.isMockMode()) {
-            demoButton.setDisable(true);
-            demoLabel.setText("Turn on mock mode to load demo data.");
-        }
-    }
-
-    /**
-     * Turns mock mode on or off by saving ai.mockMode in config.properties. The AI client is
-     * created once at startup, so the change applies after a restart.
-     */
-    @FXML
-    private void toggleMockMode() {
-        boolean mock = mockModeBox.isSelected();
-        if (!mock && ctx.config().geminiApiKey() == null) {
-            mockModeBox.setSelected(true);
-            Dialogs.info("API key needed", "GEMINI_API_KEY is not set for this app.\n\n"
-                    + "Set it as an environment variable (see README), then start the app from a NEW "
-                    + "terminal window so it can see the key. Then turn mock mode off here.");
-            return;
-        }
-        if (!mock && !Dialogs.confirm("Use live Gemini?", "Your question papers, answer keys and answer sheets "
-                + "will be sent to Google's Gemini API, and each sheet uses API calls from your quota.\n\n"
-                + "The free tier may use submitted data to improve Google's models: test with sample "
-                + "sheets, not real students' sheets."))
-        {
-            mockModeBox.setSelected(true);
-            return;
-        }
-        AppConfig.saveLocalSetting(Path.of("config.properties"), "ai.mockMode", String.valueOf(mock));
-        Dialogs.info("Saved", "Mock mode is now " + (mock ? "ON" : "OFF") + ".\n\n"
-                + "Close the app and start it again to apply this.");
+        // Demo data uses saved fake answers, so it is only offered in the hidden developer mode.
+        demoCard.setVisible(ctx.isMockMode());
+        demoCard.setManaged(ctx.isMockMode());
     }
 
     @FXML
