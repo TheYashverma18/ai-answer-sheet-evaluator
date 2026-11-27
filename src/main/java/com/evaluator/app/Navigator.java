@@ -31,7 +31,7 @@ public class Navigator {
         EXAMS("Exams", "/fxml/ExamList.fxml", 4),
         BATCH("Batch", "/fxml/Batch.fxml", 5),
         REVIEW("Review", "/fxml/ReviewInbox.fxml", 4),
-        ANALYTICS("Analytics", null, 6),
+        ANALYTICS("Analytics", "/fxml/Analytics.fxml", 6),
         SETTINGS("Settings", "/fxml/Settings.fxml", 1);
 
         final String title;

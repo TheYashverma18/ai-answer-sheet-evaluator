@@ -86,7 +86,7 @@ public class SheetPipeline {
                     jobs.updateStatus(jobId, SheetStatus.WRONG_FILE);
                     return reload(jobId);
                 }
-                if (!a.badScanPages().isEmpty() || !a.lowLegibilityPages().isEmpty()) {
+                if (!a.badScanPages().isEmpty() || !a.lowLegibilityPages().isEmpty() || !a.lowResolutionPages().isEmpty()) {
                     flags.add(Flag.BAD_SCAN);
                 }
                 useNameFromSheetIfNeeded(job, a, flags);

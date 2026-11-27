@@ -51,7 +51,10 @@ grading.evidenceSimilarity=0.8
 render.dpi=200
 render.maxLongEdge=2000
 quality.minShortEdgePx=1000
-quality.minEffectiveDpi=100
+# Below minEffectiveDpi a page is rejected (BAD_SCAN); below warnEffectiveDpi it is graded but
+# flagged as rescan recommended. Phone-scanner PDFs are often 50-70 DPI and still readable.
+quality.minEffectiveDpi=40
+quality.warnEffectiveDpi=100
 # Fraction of dark pixels below which a page counts as blank.
 quality.minInkRatio=0.002
 # Blur check: the page is converted to grayscale, downscaled to this long edge,

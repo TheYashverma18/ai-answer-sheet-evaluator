@@ -55,8 +55,14 @@ public final class Database implements AutoCloseable {
 
     /** A new connection. Always use it in try-with-resources. */
     public Connection connect() throws SQLException {
+        if (closed) {
+            // Without this, a late background call would silently reopen the file and lock it again.
+            throw new SQLException("The database has been closed");
+        }
         return DriverManager.getConnection(url, "sa", "");
     }
+
+    private volatile boolean closed;
 
     /** Runs schema.sql (every statement is CREATE ... IF NOT EXISTS). */
     private void initSchema() {
@@ -108,10 +114,14 @@ public final class Database implements AutoCloseable {
     /** Closes the database cleanly (flushes everything to disk). */
     @Override
     public void close() {
+        if (closed) {
+            return;
+        }
         try (Connection c = connect(); Statement st = c.createStatement()) {
             st.execute("SHUTDOWN");
         } catch (SQLException e) {
             log.warn("Database shutdown failed", e);
         }
+        closed = true;
     }
 }

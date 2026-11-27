@@ -74,13 +74,22 @@ class ImageQualityCheckerTest {
     }
 
     @Test
-    void lowResolutionScanIsRejectedEvenThoughItRendersLarge() {
+    void veryLowResolutionScanIsRejectedEvenThoughItRendersLarge() {
         // Rendering upscales, so the rendered image is big and sharp-looking; only the
         // embedded scan's DPI reveals the problem.
-        ImageQualityChecker.QualityReport report = checker.check(SampleImages.sharpPage(), 72.0);
+        ImageQualityChecker.QualityReport report = checker.check(SampleImages.sharpPage(), 30.0);
 
         assertFalse(report.ok());
         assertTrue(report.reason().startsWith("Scan resolution too low"), report.reason());
+    }
+
+    @Test
+    void phoneScanAround60DpiIsGradedButFlagged() {
+        // Real phone-scanner PDFs are often about 58 DPI and still readable (big handwriting).
+        ImageQualityChecker.QualityReport report = checker.check(SampleImages.sharpPage(), 58.0);
+
+        assertTrue(report.ok(), "readable: must not be rejected");
+        assertTrue(report.lowResolution(), "but flagged: rescan recommended");
     }
 
     @Test

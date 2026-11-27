@@ -47,7 +47,7 @@ public class TranscriptionService {
      * @param wrongFile         no page looks like an answer sheet (e.g. the question paper was uploaded)
      */
     public record Outcome(int pageCount, List<Integer> badScanPages, List<Integer> lowLegibilityPages,
-                          boolean wrongFile, String studentName, String usn) {
+                          List<Integer> lowResolutionPages, boolean wrongFile, String studentName, String usn) {
 
         public boolean allPagesBad() {
             return pageCount > 0 && badScanPages.size() == pageCount;
@@ -79,6 +79,7 @@ public class TranscriptionService {
     public Outcome transcribe(SheetJob job, String questionHint) throws PdfOpenException, IOException {
         String sheetKey = sheetKey(job);
         List<Integer> badPages = new ArrayList<>();
+        List<Integer> lowResPages = new ArrayList<>();
         List<PageImage> toSend = new ArrayList<>();
         int pageCount;
 
@@ -87,27 +88,27 @@ public class TranscriptionService {
             pageCount = doc.getNumberOfPages();
             for (int i = 0; i < pageCount; i++) {
                 int pageNo = i + 1;
-                Optional<PageImageRow> known = transcripts.findPageImage(job.fileHash(), pageNo);
-                if (known.isPresent() && !known.get().qualityOk()) {
-                    badPages.add(pageNo);
-                    continue;
-                }
-                if (transcripts.findTranscript(job.fileHash(), pageNo).isPresent()) {
-                    continue;   // already transcribed (cache): never call the API twice
-                }
+                // The quality check is cheap, so it is re-run every time with the CURRENT
+                // thresholds: a retry after changing settings must not reuse an old verdict.
                 BufferedImage image = images.load(job.fileHash(), pageNo).orElse(null);
                 if (image == null) {
                     image = renderer.renderPage(doc, i);
-                    ImageQualityChecker.QualityReport report =
-                            quality.check(image, ImageQualityChecker.effectiveDpi(doc.getPage(i)));
-                    Path file = images.save(job.fileHash(), pageNo, image);
-                    transcripts.savePageImage(new PageImageRow(job.fileHash(), pageNo, file.toString(),
-                            image.getWidth(), image.getHeight(), report.ok(), report.reason()));
-                    if (!report.ok()) {
-                        log.info("{} page {}: BAD_SCAN ({})", sheetKey, pageNo, report.reason());
-                        badPages.add(pageNo);
-                        continue;
-                    }
+                }
+                ImageQualityChecker.QualityReport report =
+                        quality.check(image, ImageQualityChecker.effectiveDpi(doc.getPage(i)));
+                Path file = images.save(job.fileHash(), pageNo, image);
+                transcripts.savePageImage(new PageImageRow(job.fileHash(), pageNo, file.toString(),
+                        image.getWidth(), image.getHeight(), report.ok(), report.reason()));
+                if (!report.ok()) {
+                    log.info("{} page {}: BAD_SCAN ({})", sheetKey, pageNo, report.reason());
+                    badPages.add(pageNo);
+                    continue;
+                }
+                if (report.lowResolution()) {
+                    lowResPages.add(pageNo);
+                }
+                if (transcripts.findTranscript(job.fileHash(), pageNo).isPresent()) {
+                    continue;   // already transcribed (cache): never call the API twice
                 }
                 toSend.add(new PageImage(pageNo, image));
             }
@@ -130,7 +131,7 @@ public class TranscriptionService {
                 .map(PageTranscript::page).toList();
         boolean wrongFile = !all.isEmpty() && all.stream().noneMatch(PageTranscript::answerSheet);
         PageTranscript first = all.stream().filter(p -> p.page() == 1).findFirst().orElse(null);
-        return new Outcome(pageCount, badPages, lowLegibility, wrongFile,
+        return new Outcome(pageCount, badPages, lowLegibility, lowResPages, wrongFile,
                 first == null ? null : first.studentName(), first == null ? null : first.usn());
     }
 

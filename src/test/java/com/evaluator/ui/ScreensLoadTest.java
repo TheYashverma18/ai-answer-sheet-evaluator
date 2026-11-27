@@ -94,6 +94,20 @@ class ScreensLoadTest {
     }
 
     @Test
+    void analyticsScreenShowsTheCharts() throws Exception {
+        assumeTrue(fxAvailable, "JavaFX can't start here (no display)");
+        int bars = onFxThread(() -> {
+            ctx.navigator().setCurrentExamId(demoExam.id());
+            ctx.navigator().show(com.evaluator.app.Navigator.View.ANALYTICS);
+            @SuppressWarnings("unchecked")
+            javafx.scene.chart.BarChart<String, Number> chart = (javafx.scene.chart.BarChart<String, Number>)
+                    find(content(), javafx.scene.chart.BarChart.class);
+            return chart.getData().get(0).getData().size();
+        });
+        assertEquals(6, bars, "one bar per question");
+    }
+
+    @Test
     void settingsLoads() throws Exception {
         assertNotNull(load("/fxml/Settings.fxml"));
     }

@@ -31,13 +31,14 @@ public class ImageQualityChecker {
 
     /** Thresholds, read from config.properties (quality.*). */
     public record Thresholds(int minShortEdgePx, double minInkRatio, double minEffectiveDpi,
-                             int blurSampleLongEdge, double minBlurScore) {
+                             double warnEffectiveDpi, int blurSampleLongEdge, double minBlurScore) {
 
         public static Thresholds from(AppConfig config) {
             return new Thresholds(
                     config.getInt("quality.minShortEdgePx"),
                     config.getDouble("quality.minInkRatio"),
                     config.getDouble("quality.minEffectiveDpi"),
+                    config.getDouble("quality.warnEffectiveDpi"),
                     config.getInt("quality.blurSampleLongEdge"),
                     config.getDouble("quality.minBlurScore"));
         }
@@ -47,10 +48,11 @@ public class ImageQualityChecker {
      * Result of the check. All measurements are kept so they can be shown to the teacher.
      *
      * @param reason        why the page failed, or null if it passed
-     * @param effectiveDpi  native resolution of the scan inside the PDF, or null if unknown
+     * @param effectiveDpi   native resolution of the scan inside the PDF, or null if unknown
+     * @param lowResolution  readable enough to grade, but below the warning DPI: flag it
      */
     public record QualityReport(boolean ok, String reason, int width, int height, double inkRatio,
-                                double blurScore, Double effectiveDpi) {
+                                double blurScore, Double effectiveDpi, boolean lowResolution) {
     }
 
     /**
@@ -89,7 +91,9 @@ public class ImageQualityChecker {
         } else if (blur < thresholds.minBlurScore()) {
             reason = String.format("Page is too blurry (sharpness %.0f, needs %.0f)", blur, thresholds.minBlurScore());
         }
-        return new QualityReport(reason == null, reason, w, h, ink, blur, embeddedDpi);
+        boolean lowResolution = reason == null && embeddedDpi != null
+                && embeddedDpi < thresholds.warnEffectiveDpi();
+        return new QualityReport(reason == null, reason, w, h, ink, blur, embeddedDpi, lowResolution);
     }
 
     /** Blur score of an image: higher = sharper. Public so the tests and the UI can show it. */

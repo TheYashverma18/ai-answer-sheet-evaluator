@@ -7,6 +7,7 @@ import com.evaluator.ai.MockAiClient;
 import com.evaluator.ai.PromptLoader;
 import com.evaluator.ai.RateLimiter;
 import com.evaluator.ai.Sleeper;
+import com.evaluator.analytics.AnalyticsService;
 import com.evaluator.batch.BatchManager;
 import com.evaluator.batch.FileIntake;
 import com.evaluator.config.AppConfig;
@@ -19,6 +20,7 @@ import com.evaluator.db.ResultRepository;
 import com.evaluator.db.RubricRepository;
 import com.evaluator.db.SheetJobRepository;
 import com.evaluator.db.TranscriptRepository;
+import com.evaluator.excel.ExcelExporter;
 import com.evaluator.grading.BlockGrouper;
 import com.evaluator.grading.EvidenceVerifier;
 import com.evaluator.grading.GradingService;
@@ -75,6 +77,8 @@ public final class AppContext implements AutoCloseable {
     private final PdfExportService pdfExportService;
     private final FileIntake fileIntake;
     private final BatchManager batchManager;
+    private final AnalyticsService analyticsService;
+    private final ExcelExporter excelExporter;
 
     /** Set by the main window once it exists; screens use it to move between each other. */
     private Navigator navigator;
@@ -116,6 +120,8 @@ public final class AppContext implements AutoCloseable {
         this.reviewService = new ReviewService(sheetJobs, exams, rubrics, results, overrides, transcripts, gradingService);
         this.pdfExportService = new PdfExportService(reviewService, pageImages, renderer);
         this.fileIntake = new FileIntake(sheetJobs, config.dataDir(), config.batchMaxSize());
+        this.analyticsService = new AnalyticsService(sheetJobs, rubrics, results);
+        this.excelExporter = new ExcelExporter(exams, rubrics, sheetJobs, results);
         this.batchManager = new BatchManager(sheetJobs, pipeline, appState, config.batchWorkers(), Clock.systemUTC());
     }
 
@@ -180,6 +186,8 @@ public final class AppContext implements AutoCloseable {
     public PdfExportService pdfExportService() { return pdfExportService; }
     public FileIntake fileIntake()            { return fileIntake; }
     public BatchManager batchManager()        { return batchManager; }
+    public AnalyticsService analyticsService() { return analyticsService; }
+    public ExcelExporter excelExporter()      { return excelExporter; }
     public Navigator navigator()              { return navigator; }
 
     void setNavigator(Navigator navigator) {

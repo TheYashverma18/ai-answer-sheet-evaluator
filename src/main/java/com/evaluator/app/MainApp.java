@@ -53,7 +53,11 @@ public class MainApp extends Application {
         if (ctx != null) {
             ctx.close();
         }
+        com.evaluator.batch.Notifier.shutdown();
         log.info("App closed");
+        // Make sure the process really ends: background threads (AWT tray, timers) must never
+        // keep an invisible copy alive that holds the database lock.
+        System.exit(0);
     }
 
     /** The innermost error message, or a generic sentence if there is none. */

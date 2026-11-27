@@ -32,6 +32,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <ProgressIndicator fx:id="progress" prefWidth="22" prefHeight="22" visible="false"/>
         <Label fx:id="progressLabel" styleClass="muted"/>
+        <Button minWidth="-Infinity" text="Excel" onAction="#exportExcel"/>
         <Button minWidth="-Infinity" fx:id="approveAllButton" text="Approve all without flags" onAction="#approveAllWithoutFlags"/>
         <Button minWidth="-Infinity" fx:id="pdfButton" text="Generate PDFs for approved" styleClass="primary" onAction="#generatePdfs"/>
     </HBox>

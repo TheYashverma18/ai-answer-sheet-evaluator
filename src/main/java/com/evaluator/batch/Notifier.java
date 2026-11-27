@@ -37,6 +37,21 @@ public final class Notifier {
         }
     }
 
+    /**
+     * Removes the tray icon. Must be called on exit: a tray icon keeps Java's AWT thread alive,
+     * which would leave an invisible process holding the database lock.
+     */
+    public static synchronized void shutdown() {
+        if (icon != null) {
+            try {
+                SystemTray.getSystemTray().remove(icon);
+            } catch (Exception | Error e) {
+                log.debug("Could not remove tray icon", e);
+            }
+            icon = null;
+        }
+    }
+
     /** A small indigo square with a white tick, drawn in code (no image file needed). */
     private static BufferedImage trayImage() {
         BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB);

@@ -215,6 +215,24 @@ public class ReviewInboxController {
         }
     }
 
+    /** Same Excel export as on the Analytics screen. */
+    @FXML
+    private void exportExcel() {
+        Exam exam = examBox.getValue();
+        if (exam == null) {
+            return;
+        }
+        javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+        chooser.setTitle("Save the class marks sheet");
+        chooser.setInitialFileName(com.evaluator.excel.ExcelExporter.fileName(exam));
+        chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Excel workbook", "*.xlsx"));
+        java.io.File file = chooser.showSaveDialog(table.getScene().getWindow());
+        if (file != null) {
+            FxTasks.run("export the marks", () -> ctx.excelExporter().export(exam.id(), file.toPath()),
+                    rows -> progressLabel.setText(rows + " student(s) exported to " + file.getName()));
+        }
+    }
+
     @FXML
     private void generatePdfs() {
         Exam exam = examBox.getValue();

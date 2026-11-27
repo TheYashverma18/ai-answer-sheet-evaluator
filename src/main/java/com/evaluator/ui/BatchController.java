@@ -102,7 +102,8 @@ public class BatchController {
             protected void updateItem(SheetJob job, boolean empty) {
                 super.updateItem(job, empty);
                 boolean retryable = !empty && job != null
-                        && (job.status() == SheetStatus.FAILED || job.status() == SheetStatus.CANCELLED);
+                        && (job.status() == SheetStatus.FAILED || job.status() == SheetStatus.CANCELLED
+                        || job.status() == SheetStatus.BAD_SCAN);
                 if (!retryable) {
                     setGraphic(null);
                     return;
@@ -165,7 +166,7 @@ public class BatchController {
         boolean otherExamRunning = batch.state() != BatchManager.State.IDLE && p.state() == BatchManager.State.IDLE;
         setButtons(!running && !paused && p.queued() > 0 && !otherExamRunning, running, paused, running || paused, true);
         retryAllButton.setDisable(p.failed() == 0
-                && table.getItems().stream().noneMatch(j -> j.status() == SheetStatus.CANCELLED));
+                && table.getItems().stream().noneMatch(j -> j.status() == SheetStatus.CANCELLED || j.status() == SheetStatus.BAD_SCAN));
     }
 
     private String stateText(Progress p) {

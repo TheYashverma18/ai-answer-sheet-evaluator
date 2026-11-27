@@ -103,6 +103,33 @@ public class ResultRepository {
         }
     }
 
+    /** AI marks vs final (teacher) marks for one question on one sheet. */
+    public record MarksRow(long sheetId, String questionLabel, double aiMarks, double finalMarks, double maxMarks,
+                           String status, boolean teacherEdited, String sheetStatus) {
+    }
+
+    /** Every question result of an exam with both the AI's and the final marks (for analytics). */
+    public List<MarksRow> marksByExam(long examId) {
+        String sql = """
+                SELECT r.sheet_id, r.question_label, r.ai_marks, r.final_marks, r.max_marks, r.status,
+                       r.teacher_edited, s.status AS sheet_status
+                FROM question_result r JOIN sheet_job s ON s.id = r.sheet_id
+                WHERE s.exam_id = ? ORDER BY r.sheet_id, r.question_label""";
+        List<MarksRow> rows = new ArrayList<>();
+        try (Connection c = db.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, examId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new MarksRow(rs.getLong(1), rs.getString(2), rs.getDouble(3), rs.getDouble(4),
+                            rs.getDouble(5), rs.getString(6), rs.getBoolean(7), rs.getString(8)));
+                }
+            }
+            return rows;
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not load marks", e);
+        }
+    }
+
     /** Rubric version each question of a sheet was graded with (to detect outdated results). */
     public java.util.Map<String, Integer> rubricVersions(long sheetId) {
         java.util.Map<String, Integer> versions = new java.util.LinkedHashMap<>();

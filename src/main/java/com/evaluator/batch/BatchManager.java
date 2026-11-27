@@ -158,7 +158,8 @@ public class BatchManager implements AutoCloseable {
 
     public void retryAllFailed(long examId) {
         for (SheetJob j : jobs.findByExam(examId)) {
-            if (j.status() == SheetStatus.FAILED || j.status() == SheetStatus.CANCELLED) {
+            if (j.status() == SheetStatus.FAILED || j.status() == SheetStatus.CANCELLED
+                    || j.status() == SheetStatus.BAD_SCAN) {
                 jobs.retry(j.id());
             }
         }
