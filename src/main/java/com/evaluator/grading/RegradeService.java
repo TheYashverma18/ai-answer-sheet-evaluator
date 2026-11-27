@@ -62,6 +62,13 @@ public class RegradeService {
         return regradeQuestion(sheetId, label);
     }
 
+    /** Several corrected items of one question: save them all, then re-grade once. */
+    public QuestionResult fixTranscriptsAndRegrade(long sheetId, java.util.Map<String, String> correctedTexts,
+                                                   String label) {
+        correctedTexts.forEach((itemId, text) -> transcripts.saveEdit(sheetId, EditType.ITEM_TEXT, itemId, text));
+        return regradeQuestion(sheetId, label);
+    }
+
     /**
      * Teacher moved a block to another question (or to "unassigned"): save it and re-grade
      * both the old and the new question.
@@ -127,7 +134,8 @@ public class RegradeService {
         return new Report(regraded, skipped, failures);
     }
 
-    private List<SheetJob> gradedSheets(long examId) {
+    /** Sheets that have been graded (ready for review or approved). */
+    public List<SheetJob> gradedSheets(long examId) {
         return jobs.findByExam(examId).stream()
                 .filter(j -> j.lastStep() == PipelineStep.GRADED)
                 .filter(j -> j.status() == SheetStatus.READY_FOR_REVIEW || j.status() == SheetStatus.APPROVED)

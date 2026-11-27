@@ -5,7 +5,9 @@ import com.evaluator.ai.AiClient;
 import com.evaluator.ai.AiClient.PageImage;
 import com.evaluator.ai.AiClient.RubricRequest;
 import com.evaluator.ai.dto.RubricResponse;
+import com.evaluator.db.AppStateRepository;
 import com.evaluator.db.ExamRepository;
+import com.evaluator.util.Json;
 import com.evaluator.db.RubricRepository;
 import com.evaluator.model.Box;
 import com.evaluator.model.Exam;
@@ -40,15 +42,17 @@ public class RubricService {
     private final RubricRepository rubrics;
     private final ExamRepository exams;
     private final PdfRenderer renderer;
+    private final AppStateRepository appState;
     private final Path referenceDir;
 
     public RubricService(AiClient ai, AiCallExecutor executor, RubricRepository rubrics, ExamRepository exams,
-                         PdfRenderer renderer, Path dataDir) {
+                         PdfRenderer renderer, AppStateRepository appState, Path dataDir) {
         this.ai = ai;
         this.executor = executor;
         this.rubrics = rubrics;
         this.exams = exams;
         this.renderer = renderer;
+        this.appState = appState;
         this.referenceDir = dataDir.resolve("reference");
     }
 
@@ -92,8 +96,50 @@ public class RubricService {
         if (result.ok()) {
             rubrics.save(exam.id(), edited);
             rubrics.approve(exam.id());
+            // Remember exactly what was approved, to detect later changes ("rubric changed after grading").
+            appState.put(snapshotKey(exam.id()), Json.write(edited));
         }
         return result;
+    }
+
+    /**
+     * Saves an edited rubric WITHOUT approving it. The exam is marked "not approved", so no
+     * sheet is graded with unapproved changes.
+     */
+    public void saveDraft(Exam exam, List<Question> edited) {
+        rubrics.save(exam.id(), edited);
+        Exam current = exams.findById(exam.id()).orElse(exam);
+        exams.update(new Exam(current.id(), current.name(), current.subject(), current.totalMarks(),
+                current.instructions(), current.questionPaperPath(), current.answerKeyPath(), current.duplicateRule(),
+                current.rubricVersion(), false, current.createdAt()));
+    }
+
+    /** The rubric as it was last approved, or an empty list if it never was. */
+    public List<Question> lastApproved(long examId) {
+        return appState.get(snapshotKey(examId))
+                .map(json -> Json.read(json, new com.fasterxml.jackson.core.type.TypeReference<List<Question>>() { }))
+                .orElse(List.of());
+    }
+
+    private static String snapshotKey(long examId) {
+        return "rubric.approved." + examId;
+    }
+
+    /**
+     * Questions whose marking changed between two rubric versions (points, marks, type, text or
+     * a new question). Used to offer re-grading of just those questions after a rubric edit.
+     */
+    public static java.util.Set<String> changedLabels(List<Question> before, List<Question> after) {
+        java.util.Set<String> changed = new java.util.LinkedHashSet<>();
+        for (Question now : after) {
+            Question old = before.stream().filter(q -> q.label().equals(now.label())).findFirst().orElse(null);
+            boolean same = old != null && old.maxMarks() == now.maxMarks() && old.type() == now.type()
+                    && old.points().equals(now.points()) && java.util.Objects.equals(old.text(), now.text());
+            if (!same) {
+                changed.add(now.label());
+            }
+        }
+        return changed;
     }
 
     /** Short question list used as a hint in Step A, to match answers with unclear labels. */

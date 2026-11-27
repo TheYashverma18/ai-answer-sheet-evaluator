@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.evaluator.ui.ReviewInboxController" styleClass="page">
+
+    <HBox styleClass="page-header">
+        <VBox spacing="2">
+            <Label text="Review" styleClass="page-title"/>
+            <Label fx:id="summaryLabel" styleClass="subtitle"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label text="Exam" styleClass="field-label"/>
+        <ComboBox fx:id="examBox" prefWidth="320"/>
+    </HBox>
+
+    <HBox styleClass="toolbar">
+        <TextField fx:id="searchField" promptText="Search name or USN" prefWidth="240"/>
+        <ComboBox fx:id="statusFilter" prefWidth="180"/>
+        <Button minWidth="-Infinity" text="Refresh" onAction="#refresh"/>
+        <Button minWidth="-Infinity" fx:id="openButton" text="Open sheet" onAction="#openSelected"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ProgressIndicator fx:id="progress" prefWidth="22" prefHeight="22" visible="false"/>
+        <Label fx:id="progressLabel" styleClass="muted"/>
+        <Button minWidth="-Infinity" fx:id="approveAllButton" text="Approve all without flags" onAction="#approveAllWithoutFlags"/>
+        <Button minWidth="-Infinity" fx:id="pdfButton" text="Generate PDFs for approved" styleClass="primary" onAction="#generatePdfs"/>
+    </HBox>
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="nameColumn" text="Student" prefWidth="260"/>
+            <TableColumn fx:id="usnColumn" text="USN" prefWidth="140"/>
+            <TableColumn fx:id="scoreColumn" text="AI score" prefWidth="110"/>
+            <TableColumn fx:id="flagsColumn" text="Flags" prefWidth="320"/>
+            <TableColumn fx:id="statusColumn" text="Status" prefWidth="160"/>
+        </columns>
+        <placeholder>
+            <Label fx:id="placeholderLabel" text="No sheets yet. Add answer sheets on the Batch screen." styleClass="empty-hint"/>
+        </placeholder>
+    </TableView>
+
+    <Label text="Double-click a sheet to review it. Every change is saved immediately." styleClass="muted"/>
+</VBox>

@@ -154,3 +154,191 @@
 .button.danger {
     -fx-text-fill: -color-danger;
 }
+
+/* ---- Toolbars, forms, tables (Milestone 4) ---------------------------------- */
+
+.page-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+}
+
+.subtitle {
+    -fx-text-fill: -color-muted;
+    -fx-font-size: 13px;
+}
+
+.toolbar {
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
+}
+
+.text-field, .text-area, .combo-box, .spinner {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.text-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: -color-accent;
+}
+
+.text-area .content {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 8;
+}
+
+.table-view, .list-view, .tree-view {
+    -fx-background-color: -color-surface;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 2;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f7f8fb;
+    -fx-background-radius: 10 10 0 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -color-border transparent;
+    -fx-size: 36;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -color-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.table-row-cell {
+    -fx-cell-size: 38;
+    -fx-background-color: -color-surface;
+    -fx-border-color: transparent transparent #f0f1f5 transparent;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #f4f5fb;
+}
+
+.table-row-cell:selected, .list-cell:selected {
+    -fx-background-color: #e7e9fb;
+}
+
+.table-row-cell:selected .text, .list-cell:selected .text {
+    -fx-fill: -color-text;
+}
+
+.list-cell {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: -color-surface;
+}
+
+.list-cell:hover {
+    -fx-background-color: #f4f5fb;
+}
+
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ---- Status and flag chips -------------------------------------------------- */
+
+.chip {
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 999;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.chip-attention { -fx-background-color: #fff1d6; -fx-text-fill: #9a5b00; }
+.chip-ready     { -fx-background-color: #e3f1ff; -fx-text-fill: #1e5fa8; }
+.chip-approved  { -fx-background-color: #ddf5e7; -fx-text-fill: #17733e; }
+.chip-failed    { -fx-background-color: #fde3e3; -fx-text-fill: #a12b2b; }
+.chip-processing{ -fx-background-color: #eceef3; -fx-text-fill: #555d70; }
+.chip-flag      { -fx-background-color: #fff1d6; -fx-text-fill: #9a5b00; -fx-font-weight: normal; }
+.chip-flag-red  { -fx-background-color: #fde3e3; -fx-text-fill: #a12b2b; -fx-font-weight: normal; }
+
+.ok-text    { -fx-text-fill: -color-success; }
+.error-text { -fx-text-fill: -color-danger; }
+.warn-text  { -fx-text-fill: -color-warning; }
+
+.big-score {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+/* ---- Review screen ---------------------------------------------------------- */
+
+.question-card {
+    -fx-background-color: -color-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 10;
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 8;
+}
+
+.question-card.selected {
+    -fx-border-color: -color-accent;
+    -fx-border-width: 2;
+}
+
+.question-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.evidence {
+    -fx-text-fill: -color-muted;
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+}
+
+.page-viewer {
+    -fx-background-color: #e9ebf1;
+    -fx-background-radius: 10;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 6 14 6 14;
+}
+
+.tab-pane .tab:selected {
+    -fx-border-color: transparent transparent -color-accent transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: -color-muted;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: -color-text;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.empty-hint {
+    -fx-text-fill: -color-muted;
+    -fx-font-size: 14px;
+}
+
+.table-row-cell .table-cell {
+    -fx-alignment: center-left;
+}

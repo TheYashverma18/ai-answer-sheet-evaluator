@@ -28,6 +28,8 @@ import com.evaluator.grading.TranscriptionService;
 import com.evaluator.pdf.ImageQualityChecker;
 import com.evaluator.pdf.PageImageStore;
 import com.evaluator.pdf.PdfRenderer;
+import com.evaluator.review.PdfExportService;
+import com.evaluator.review.ReviewService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -67,6 +69,11 @@ public final class AppContext implements AutoCloseable {
     private final GradingService gradingService;
     private final SheetPipeline pipeline;
     private final RegradeService regradeService;
+    private final ReviewService reviewService;
+    private final PdfExportService pdfExportService;
+
+    /** Set by the main window once it exists; screens use it to move between each other. */
+    private Navigator navigator;
 
     private AppContext(AppConfig config, Database database, AiClient aiOverride) {
         this.config = config;
@@ -92,7 +99,7 @@ public final class AppContext implements AutoCloseable {
         this.pageImages = new PageImageStore(config.dataDir());
 
         double legibility = config.getDouble("quality.legibilityThreshold");
-        this.rubricService = new RubricService(aiClient, aiExecutor, rubrics, exams, renderer, config.dataDir());
+        this.rubricService = new RubricService(aiClient, aiExecutor, rubrics, exams, renderer, appState, config.dataDir());
         TranscriptionService transcription = new TranscriptionService(aiClient, aiExecutor, renderer, pageImages,
                 new ImageQualityChecker(ImageQualityChecker.Thresholds.from(config)), transcripts,
                 config.wholeSheetMode(), legibility);
@@ -102,6 +109,8 @@ public final class AppContext implements AutoCloseable {
                 new BlockGrouper(), builder, legibility);
         this.pipeline = new SheetPipeline(transcription, gradingService, sheetJobs, exams, rubrics);
         this.regradeService = new RegradeService(gradingService, sheetJobs, exams, rubrics, transcripts, results);
+        this.reviewService = new ReviewService(sheetJobs, exams, rubrics, results, overrides, transcripts, gradingService);
+        this.pdfExportService = new PdfExportService(reviewService, pageImages, renderer);
     }
 
     /** Opens the real file database in {@code data.dir}. */
@@ -159,6 +168,13 @@ public final class AppContext implements AutoCloseable {
     public GradingService gradingService()    { return gradingService; }
     public SheetPipeline pipeline()           { return pipeline; }
     public RegradeService regradeService()    { return regradeService; }
+    public ReviewService reviewService()      { return reviewService; }
+    public PdfExportService pdfExportService() { return pdfExportService; }
+    public Navigator navigator()              { return navigator; }
+
+    void setNavigator(Navigator navigator) {
+        this.navigator = navigator;
+    }
 
     /** True if the AI layer returns fixtures instead of calling Gemini. */
     public boolean isMockMode() {

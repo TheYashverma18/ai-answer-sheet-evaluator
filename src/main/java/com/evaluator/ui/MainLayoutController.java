@@ -10,11 +10,15 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.StackPane;
 
+import java.util.Map;
+
 /** The main window: left sidebar + content area. */
 public class MainLayoutController {
 
     private final AppContext ctx;
     private Navigator navigator;
+    /** True while the sidebar is being updated by code, so it doesn't reopen the section. */
+    private boolean updatingSidebar;
 
     @FXML private StackPane contentArea;
     @FXML private ToggleGroup navGroup;
@@ -32,24 +36,25 @@ public class MainLayoutController {
     @FXML
     private void initialize() {
         navigator = new Navigator(contentArea, ctx);
-
-        examsButton.setUserData(View.EXAMS);
-        batchButton.setUserData(View.BATCH);
-        reviewButton.setUserData(View.REVIEW);
-        analyticsButton.setUserData(View.ANALYTICS);
-        settingsButton.setUserData(View.SETTINGS);
+        Map<View, ToggleButton> buttons = Map.of(View.EXAMS, examsButton, View.BATCH, batchButton,
+                View.REVIEW, reviewButton, View.ANALYTICS, analyticsButton, View.SETTINGS, settingsButton);
+        buttons.forEach((view, button) -> button.setUserData(view));
 
         navGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+            if (updatingSidebar) {
+                return;
+            }
             if (newToggle == null) {
-                // Clicking the selected button again would deselect it; keep it selected.
-                navGroup.selectToggle(oldToggle);
+                select(oldToggle);   // clicking the selected button again would deselect it
             } else {
                 navigator.show((View) newToggle.getUserData());
             }
         });
+        // When a screen opens another one (e.g. Exams -> Rubric editor), highlight its section.
+        navigator.setOnSectionChanged(view -> select(buttons.get(view)));
 
         showModeBadge();
-        select(examsButton);
+        navigator.show(View.EXAMS);
     }
 
     private void showModeBadge() {
@@ -63,6 +68,11 @@ public class MainLayoutController {
     }
 
     private void select(Toggle toggle) {
-        navGroup.selectToggle(toggle);
+        updatingSidebar = true;
+        try {
+            navGroup.selectToggle(toggle);
+        } finally {
+            updatingSidebar = false;
+        }
     }
 }

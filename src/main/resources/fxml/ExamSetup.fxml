@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.evaluator.ui.ExamSetupController" fitToWidth="true">
+    <VBox styleClass="page">
+        <HBox styleClass="page-header">
+            <VBox spacing="2">
+                <Label fx:id="titleLabel" text="New exam" styleClass="page-title"/>
+                <Label text="The AI reads the question paper and answer key as images and drafts a rubric for you to check."
+                       styleClass="subtitle" wrapText="true"/>
+            </VBox>
+        </HBox>
+
+        <VBox styleClass="card" spacing="14" maxWidth="820">
+            <GridPane hgap="18" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="170"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Exam name" styleClass="field-label" GridPane.rowIndex="0"/>
+                <TextField fx:id="nameField" promptText="e.g. Internal Test 1" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Subject" styleClass="field-label" GridPane.rowIndex="1"/>
+                <TextField fx:id="subjectField" promptText="e.g. Data Structures" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Total marks" styleClass="field-label" GridPane.rowIndex="2"/>
+                <TextField fx:id="totalField" promptText="e.g. 50" maxWidth="140" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Teacher instructions" styleClass="field-label" GridPane.rowIndex="3"/>
+                <TextArea fx:id="instructionsArea" prefRowCount="3" wrapText="true"
+                          promptText="Optional. Added to every grading call, e.g. &quot;Java only&quot;, &quot;units are compulsory&quot;."
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Answered twice" styleClass="field-label" GridPane.rowIndex="4"/>
+                <ComboBox fx:id="duplicateRuleBox" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                <Label text="Question paper (PDF)" styleClass="field-label" GridPane.rowIndex="5"/>
+                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                    <Button minWidth="-Infinity" text="Choose..." onAction="#choosePaper"/>
+                    <Label fx:id="paperLabel" text="No file chosen" styleClass="muted"/>
+                </HBox>
+
+                <Label text="Answer key (PDF)" styleClass="field-label" GridPane.rowIndex="6"/>
+                <HBox spacing="10" alignment="CENTER_LEFT" GridPane.rowIndex="6" GridPane.columnIndex="1">
+                    <Button minWidth="-Infinity" text="Choose..." onAction="#chooseKey"/>
+                    <Label fx:id="keyLabel" text="No file chosen" styleClass="muted"/>
+                </HBox>
+            </GridPane>
+
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" managed="false" visible="false"/>
+
+            <HBox styleClass="toolbar">
+                <ProgressIndicator fx:id="progress" prefWidth="24" prefHeight="24" visible="false"/>
+                <Label fx:id="progressLabel" styleClass="muted"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" fx:id="cancelButton" text="Cancel" onAction="#cancel"/>
+                <Button minWidth="-Infinity" fx:id="saveButton" text="Save" onAction="#save"/>
+                <Button minWidth="-Infinity" fx:id="generateButton" text="Save and generate rubric" styleClass="primary" onAction="#saveAndGenerate"/>
+            </HBox>
+        </VBox>
+    </VBox>
+</ScrollPane>

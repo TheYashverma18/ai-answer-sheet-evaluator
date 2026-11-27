@@ -50,6 +50,50 @@ public final class Dialogs {
         return answer.isPresent() && answer.get() == ButtonType.OK;
     }
 
+    /** The most useful message in an exception chain, or a generic sentence. Never a stack trace. */
+    public static String friendlyMessage(Throwable error) {
+        if (error == null) {
+            return "An unexpected error occurred.";
+        }
+        // Our own exceptions carry teacher-friendly messages; wrapped library exceptions often
+        // only say "java.io.IOException: ...", so in that case use the innermost message.
+        String message = error.getMessage();
+        if (message == null || message.isBlank() || message.startsWith("java.")) {
+            Throwable root = error;
+            while (root.getCause() != null) {
+                root = root.getCause();
+            }
+            message = root.getMessage();
+        }
+        return message == null || message.isBlank() ? "An unexpected error occurred." : message;
+    }
+
+    /** A dialog asking the teacher to type a value. Returns null if cancelled. */
+    public static String askText(String title, String prompt, String initial) {
+        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog(initial);
+        d.setTitle(title);
+        d.setHeaderText(title);
+        d.setContentText(prompt);
+        return d.showAndWait().orElse(null);
+    }
+
+    /**
+     * A dialog with custom buttons. Returns the index of the button clicked, or -1 if closed.
+     * Must be called on the JavaFX thread.
+     */
+    public static int choose(String title, String message, String... buttons) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(title);
+        alert.setContentText(message);
+        alert.getButtonTypes().clear();
+        for (String b : buttons) {
+            alert.getButtonTypes().add(new ButtonType(b));
+        }
+        Optional<ButtonType> answer = alert.showAndWait();
+        return answer.map(alert.getButtonTypes()::indexOf).orElse(-1);
+    }
+
     private static void runOnFxThread(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();
