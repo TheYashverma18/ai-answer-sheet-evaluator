@@ -77,5 +77,14 @@
         </HBox>
     </VBox>
 
-    <Label text="Backup and Restore are added in Milestone 7." styleClass="muted"/>
+    <VBox styleClass="card" spacing="10" maxWidth="760">
+        <Label text="Backup and restore" styleClass="card-title"/>
+        <Label text="A backup is one .zip file with every exam, rubric, grade and teacher edit. Keep one on a USB stick or in cloud storage after each batch."
+               styleClass="muted" wrapText="true"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Button minWidth="-Infinity" text="Backup now..." styleClass="primary" onAction="#backup"/>
+            <Button minWidth="-Infinity" text="Restore from backup..." onAction="#restore"/>
+            <Label fx:id="backupLabel" styleClass="muted" wrapText="true"/>
+        </HBox>
+    </VBox>
 </VBox>

@@ -207,6 +207,39 @@ class RepositoryTest {
     }
 
     @Test
+    void restoreBringsBackTheBackupAndKeepsTheCurrentDataAsACopy(@TempDir Path dir) throws Exception {
+        Database fileDb = Database.openFile(dir);
+        ExamRepository repo = new ExamRepository(fileDb);
+        repo.insert(Exam.create("In the backup", "CS", 10, ""));
+        Path zip = dir.resolve("backup.zip");
+        fileDb.backupTo(zip);
+        repo.insert(Exam.create("Added after the backup", "CS", 10, ""));
+        fileDb.close();
+
+        Database.scheduleRestore(dir, zip);
+        Database restored = Database.openFile(dir);   // the restore happens on the next start
+        try {
+            assertEquals(List.of("In the backup"),
+                    new ExamRepository(restored).findAll().stream().map(Exam::name).toList());
+            try (var files = Files.list(dir.resolve("db"))) {
+                assertTrue(files.anyMatch(f -> f.getFileName().toString().startsWith("before-restore-")),
+                        "the data from before the restore is kept");
+            }
+        } finally {
+            restored.close();
+        }
+    }
+
+    @Test
+    void restoreRejectsFilesThatAreNotBackups(@TempDir Path dir) throws Exception {
+        Path notBackup = dir.resolve("photo.zip");
+        Files.writeString(notBackup, "not a zip");
+
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class,
+                () -> Database.scheduleRestore(dir, notBackup));
+    }
+
+    @Test
     void fileDatabaseSurvivesARestartAndCanBeBackedUp(@TempDir Path dir) {
         Database fileDb = Database.openFile(dir);
         long id = new ExamRepository(fileDb).insert(Exam.create("Persisted", "CS", 10, "")).id();

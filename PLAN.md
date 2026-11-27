@@ -1,6 +1,9 @@
 # AI Answer Sheet Evaluator: Build Plan
 
-Status: **approved 2026-11-27**. All section 1 fixes and the defaults below are accepted. Kept JUnit 5.
+Status: **approved 2026-11-27; all 7 milestones built.** See README.md for how to run and use the app.
+Changes found during the build: Gemini free tier is 20 requests/day per model (not "tens to hundreds");
+JSON schema fields must be marked required for Gemini; low-DPI scans are flagged, not rejected.
+All section 1 fixes and the defaults below are accepted. Kept JUnit 5.
 Checked on 2026-11-27 against Maven Central and the Gemini API docs.
 Project location: `C:\dev\answer-sheet-evaluator` (no spaces, outside OneDrive).
 

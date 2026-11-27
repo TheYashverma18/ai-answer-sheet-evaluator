@@ -34,6 +34,7 @@ public final class Database implements AutoCloseable {
     public static Database openFile(Path dataDir) {
         try {
             Files.createDirectories(dataDir.resolve("db"));
+            applyPendingRestore(dataDir);
         } catch (IOException e) {
             throw new DataAccessException("Could not create data folder " + dataDir, e);
         }
@@ -109,6 +110,63 @@ public final class Database implements AutoCloseable {
         } catch (SQLException e) {
             throw new DataAccessException("Backup failed", e);
         }
+    }
+
+    // ---- restore -------------------------------------------------------------------------------
+
+    private static final String PENDING_RESTORE = "restore-pending.zip";
+    private static final String DB_FILE = "evaluator.mv.db";
+
+    /**
+     * Schedules a restore. The open database can't be replaced while the app uses it, so the
+     * backup is copied next to it and swapped in the next time the app starts.
+     */
+    public static void scheduleRestore(Path dataDir, Path backupZip) throws IOException {
+        if (!zipContainsDatabase(backupZip)) {
+            throw new IOException("This file is not a backup made by this app.");
+        }
+        Files.copy(backupZip, dataDir.resolve("db").resolve(PENDING_RESTORE),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /**
+     * Called before opening the database: if a restore is pending, keeps the current database as
+     * "before-restore-<time>.mv.db" (nothing is lost) and puts the backup's database in its place.
+     */
+    static void applyPendingRestore(Path dataDir) throws IOException {
+        Path dbDir = dataDir.resolve("db");
+        Path pending = dbDir.resolve(PENDING_RESTORE);
+        if (!Files.isRegularFile(pending)) {
+            return;
+        }
+        Path current = dbDir.resolve(DB_FILE);
+        if (Files.exists(current)) {
+            String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            Files.move(current, dbDir.resolve("before-restore-" + stamp + ".mv.db"));
+        }
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(Files.newInputStream(pending))) {
+            for (java.util.zip.ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+                if (Path.of(e.getName()).getFileName().toString().equals(DB_FILE)) {
+                    Files.copy(zip, current);
+                    break;
+                }
+            }
+        }
+        Files.delete(pending);
+        log.info("Database restored from backup");
+    }
+
+    private static boolean zipContainsDatabase(Path zipFile) {
+        try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(Files.newInputStream(zipFile))) {
+            for (java.util.zip.ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+                if (e.getName().endsWith(DB_FILE)) {
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            return false;
+        }
+        return false;
     }
 
     /** Closes the database cleanly (flushes everything to disk). */

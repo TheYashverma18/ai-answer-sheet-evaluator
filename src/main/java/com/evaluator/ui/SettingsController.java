@@ -12,8 +12,7 @@ import javafx.scene.control.ProgressIndicator;
 import java.nio.file.Path;
 
 /**
- * Settings screen: current configuration (read-only), output folder and demo data.
- * Backup / Restore are added in Milestone 7.
+ * Settings screen: configuration, mock-mode switch, output folder, demo data, backup and restore.
  */
 public class SettingsController {
 
@@ -29,6 +28,7 @@ public class SettingsController {
     @FXML private Label configFileLabel;
     @FXML private Label outputDirLabel;
     @FXML private CheckBox mockModeBox;
+    @FXML private Label backupLabel;
     @FXML private Label mockHintLabel;
     @FXML private Button demoButton;
     @FXML private ProgressIndicator demoProgress;
@@ -87,6 +87,42 @@ public class SettingsController {
         AppConfig.saveLocalSetting(Path.of("config.properties"), "ai.mockMode", String.valueOf(mock));
         Dialogs.info("Saved", "Mock mode is now " + (mock ? "ON" : "OFF") + ".\n\n"
                 + "Close the app and start it again to apply this.");
+    }
+
+    @FXML
+    private void backup() {
+        javafx.stage.DirectoryChooser chooser = new javafx.stage.DirectoryChooser();
+        chooser.setTitle("Choose where to save the backup");
+        java.io.File dir = chooser.showDialog(backupLabel.getScene().getWindow());
+        if (dir == null) {
+            return;
+        }
+        String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm"));
+        Path zip = dir.toPath().resolve("answer-evaluator-backup_" + stamp + ".zip");
+        FxTasks.run("make the backup", () -> {
+            ctx.database().backupTo(zip);
+            return zip;
+        }, z -> backupLabel.setText("Saved " + z.getFileName()));
+    }
+
+    @FXML
+    private void restore() {
+        javafx.stage.FileChooser chooser = new javafx.stage.FileChooser();
+        chooser.setTitle("Choose a backup file");
+        chooser.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("Backup", "*.zip"));
+        java.io.File file = chooser.showOpenDialog(backupLabel.getScene().getWindow());
+        if (file == null || !Dialogs.confirm("Restore backup", "Replace ALL current data with this backup?\n\n"
+                + "Your current data is kept as a copy in the data folder (before-restore-....mv.db). "
+                + "The restore happens when the app starts again.")) {
+            return;
+        }
+        try {
+            com.evaluator.db.Database.scheduleRestore(ctx.config().dataDir(), file.toPath());
+            Dialogs.info("Restore ready", "Close the app and start it again to finish restoring.");
+            backupLabel.setText("Restore pending: restart the app.");
+        } catch (java.io.IOException e) {
+            Dialogs.error("Could not restore", e.getMessage(), e);
+        }
     }
 
     private void showOutputDir() {

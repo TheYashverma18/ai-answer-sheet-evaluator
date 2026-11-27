@@ -36,6 +36,7 @@ public final class ViewLoader {
         loader.setControllerFactory(type -> createController(type, ctx));
         try {
             Parent root = loader.load();
+            Accessibility.linkLabels(root);   // screen readers: name every field after its label
             return new Loaded<>(root, loader.getController());
         } catch (IOException e) {
             throw new IllegalStateException("Could not open screen " + fxmlPath, e);
