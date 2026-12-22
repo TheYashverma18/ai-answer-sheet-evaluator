@@ -44,7 +44,8 @@ public class SettingsController {
         modelLabel.setText(config.geminiModel());
         apiKeyLabel.setText(config.geminiApiKey() != null
                 ? "Set (GEMINI_API_KEY)"
-                : "Not set. Get a free key at aistudio.google.com/apikey, run Install.bat again, then restart.");
+                : "Not set. Get a free key at aistudio.google.com/apikey, " + AppConfig.keySetupStep()
+                        + ", then restart.");
         dataDirLabel.setText(config.dataDir().toAbsolutePath().toString());
         rateLabel.setText(config.requestsPerMinute() + " requests per minute");
         workersLabel.setText(String.valueOf(config.batchWorkers()));

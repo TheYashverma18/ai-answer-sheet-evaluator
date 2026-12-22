@@ -56,7 +56,7 @@ public class MainApp extends Application {
             Dialogs.info("Gemini API key needed", "The app can open your existing exams, but it cannot read "
                     + "or grade anything until a Gemini API key is set.\n\n"
                     + "1. Get a free key at https://aistudio.google.com/apikey\n"
-                    + "2. Run Install.bat again: it asks for the key\n"
+                    + "2. To save it, " + AppConfig.keySetupStep() + "\n"
                     + "3. Start the app again");
         }
     }

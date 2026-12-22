@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  mac:
+  app:
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +33,9 @@ jobs:
 
       - name: Download the released zip and install it
         run: |
-          gh release download --pattern "AI-Answer-Sheet-Evaluator-Mac.zip"
+          TAG=$(gh release list --limit 1 --json tagName --jq ".[0].tagName")   # newest, also pre-releases
+          echo "Testing release $TAG"
+          gh release download "$TAG" --pattern "AI-Answer-Sheet-Evaluator-Mac.zip"
           shasum -a 256 AI-Answer-Sheet-Evaluator-Mac.zip
           mkdir shots unzipped
           ditto -x -k AI-Answer-Sheet-Evaluator-Mac.zip unzipped     # same as double-clicking in Finder
@@ -78,19 +80,23 @@ jobs:
           if pgrep -fl com.evaluator.app.Launcher; then echo "::warning::App did not quit with Cmd+Q"; pkill -f com.evaluator.app.Launcher; fi
           ! grep -E " ERROR |Exception" "$HOME/$LOG"
 
-      - uses: actions/setup-java@v4
-        if: always()
-        with: { distribution: temurin, java-version: 21, cache: maven }
-
-      - name: All unit tests on macOS
-        if: always()
-        run: bash ./mvnw -B -ntp test
-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mac-${{ matrix.chip }}
+          name: app-${{ matrix.chip }}
           path: |
             shots/
             ~/AnswerSheetEvaluator/logs/
-            target/surefire-reports/*.txt
+
+  unit-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: bash ./mvnw -B -ntp test

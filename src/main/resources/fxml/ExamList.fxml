@@ -30,7 +30,7 @@
             <TableColumn fx:id="sheetsColumn" text="Sheets" prefWidth="90"/>
         </columns>
         <placeholder>
-            <Label text="No exams yet. Click New exam, or load the demo data in Settings." styleClass="empty-hint"/>
+            <Label text="No exams yet. Click New exam to create one." styleClass="empty-hint"/>
         </placeholder>
     </TableView>
 

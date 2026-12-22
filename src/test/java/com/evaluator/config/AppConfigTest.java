@@ -58,4 +58,10 @@ class AppConfigTest {
 
         assertEquals(150, AppConfig.withOverrides(p).renderDpi());
     }
+
+    @Test
+    void keyInstructionsMatchTheOperatingSystem() {
+        assertTrue(AppConfig.keySetupStep("Mac OS X").contains("Set API Key.command"));
+        assertTrue(AppConfig.keySetupStep("Windows 11").contains("Install.bat"));
+    }
 }

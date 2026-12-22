@@ -148,7 +148,7 @@ public class ReviewInboxController {
                 .or(() -> examBox.getItems().stream().findFirst())
                 .ifPresent(examBox::setValue);
         if (examBox.getItems().isEmpty()) {
-            placeholderLabel.setText("No exams yet. Create one on the Exams screen, or load the demo data in Settings.");
+            placeholderLabel.setText("No exams yet. Create one on the Exams screen.");
             summaryLabel.setText("");
         }
     }

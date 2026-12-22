@@ -139,4 +139,15 @@ public final class AppConfig {
         String key = System.getenv(API_KEY_ENV);
         return (key == null || key.isBlank()) ? null : key.trim();
     }
+
+    /** How to add the API key on this computer: the Windows and Mac downloads do it differently. */
+    public static String keySetupStep() {
+        return keySetupStep(System.getProperty("os.name", ""));
+    }
+
+    static String keySetupStep(String osName) {
+        return osName.startsWith("Mac")
+                ? "double-click \"Set API Key.command\" (it came with the app) and paste the key"
+                : "run Install.bat again (it asks for the key)";
+    }
 }

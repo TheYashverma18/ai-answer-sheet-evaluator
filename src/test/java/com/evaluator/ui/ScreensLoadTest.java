@@ -200,6 +200,8 @@ class ScreensLoadTest {
         CompletableFuture<T> result = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
+                // On macOS the JavaFX thread has no class loader when a test starts JavaFX; FXMLLoader needs one.
+                Thread.currentThread().setContextClassLoader(ScreensLoadTest.class.getClassLoader());
                 result.complete(work.call());
             } catch (Throwable t) {
                 result.completeExceptionally(t);

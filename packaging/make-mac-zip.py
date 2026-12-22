@@ -21,6 +21,7 @@ Usage: python -I packaging/make-mac-zip.py <jre-aarch64.tar.gz> <jre-x64.tar.gz>
 import glob
 import os
 import stat
+import subprocess
 import sys
 import tarfile
 import time
@@ -39,8 +40,8 @@ INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
     <key>CFBundleName</key><string>AI Answer Sheet Evaluator</string>
     <key>CFBundleDisplayName</key><string>AI Answer Sheet Evaluator</string>
     <key>CFBundleIdentifier</key><string>com.evaluator.answersheet</string>
-    <key>CFBundleVersion</key><string>1.0.0</string>
-    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1.0.1</string>
+    <key>CFBundleShortVersionString</key><string>1.0.1</string>
     <key>CFBundleExecutable</key><string>launcher</string>
     <key>CFBundleIconFile</key><string>app.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -226,7 +227,10 @@ def main():
     z.add_jre(RES + "runtime-x64/", jre_x64)
     z.add_bytes(TOP + "Set API Key.command", SET_KEY.encode(), 0o755)
     z.add_bytes(TOP + "HOW-TO-INSTALL-MAC.txt", HOW_TO.encode())
-    z.add_tree(TOP + "source/", ROOT)
+    # Only files committed to git, so local notes, settings and logs never end up in the zip.
+    for f in subprocess.check_output(["git", "ls-files", "-z"], text=True, encoding="utf-8").split("\0"):
+        if f and os.path.isfile(f):
+            z.add_file(TOP + "source/" + f, f, 0o755 if f == "mvnw" else 0o644)
     z.close()
     print(f"Done: {out} ({os.path.getsize(out) / 1024 / 1024:.1f} MB)")
 
