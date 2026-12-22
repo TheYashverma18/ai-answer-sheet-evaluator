@@ -21,29 +21,54 @@ Each user needs their own free Gemini API key from https://aistudio.google.com/a
 
 ---
 
-## 1. Requirements
+## 1. What you need
 
-| | |
-|---|---|
-| JDK | **21** (developed on 21.0.10; Eclipse Temurin 21 recommended) |
-| Maven | not needed: the Maven wrapper (`mvnw` / `mvnw.cmd`) downloads Maven 3.10.2 |
-| OS | Windows 10/11 or macOS |
-| Gemini | an API key from https://aistudio.google.com/apikey (only for live mode) |
+- **To use the app:** Windows 10/11, or a Mac (Apple Silicon or Intel) with macOS 11 or newer; an
+  internet connection; and your own free Gemini API key from https://aistudio.google.com/apikey.
+  You do **not** need Java.
+- **To build it from the source code:** a JDK **21** (Eclipse Temurin 21 recommended). Maven is not
+  needed: the wrapper (`mvnw` / `mvnw.cmd`) downloads it.
 
-## 2. Install it as a desktop app (Windows)
+## 2. Install the app
 
-**Double-click `Install.bat`** in the project folder. It builds the app and installs it to
-`%LOCALAPPDATA%\Programs\AI Answer Sheet Evaluator` with its own Java runtime, then puts
-**"AI Answer Sheet Evaluator" on your Desktop and in the Start menu**. No admin rights needed.
-After that, just double-click the icon.
+### Mac
 
-- To update after pulling new code: double-click `Install.bat` again. Your exams and grades
-  (in `%USERPROFILE%\AnswerSheetEvaluator`) and your settings are kept.
-- To uninstall: delete the two shortcuts and the install folder above.
-- Building needs a JDK 21 on the machine (`JAVA_HOME` or `java` on the PATH); the installed app
-  then carries its own copy of it.
+1. Download **`AI-Answer-Sheet-Evaluator-Mac.zip`** from the
+   [latest release](https://github.com/TheYashverma18/ai-answer-sheet-evaluator/releases/latest)
+   and double-click it to unzip.
+2. Drag **AI Answer Sheet Evaluator** into your **Applications** folder.
+3. Double-click **`Set API Key.command`**, paste your Gemini key and press Enter.
+4. Open **AI Answer Sheet Evaluator** from Applications.
 
-### Ready-made zips for the group (no Java needed)
+**If macOS blocks it the first time** (the app is not signed with a paid Apple developer account):
+click *Done*, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**,
+then confirm. Do the same for `Set API Key.command` if it is blocked. You only do this once for each.
+
+- To change your key: run `Set API Key.command` again, then quit and reopen the app.
+- To update: download the new zip and replace the app in Applications. Your exams and grades are kept.
+- To uninstall: drag the app to the Bin. Your data is in `AnswerSheetEvaluator` in your home folder,
+  and the key is in `~/.gemini_api_key`.
+
+### Windows
+
+1. Download **`AI-Answer-Sheet-Evaluator.zip`** from the
+   [latest release](https://github.com/TheYashverma18/ai-answer-sheet-evaluator/releases/latest),
+   right-click it and choose **Extract All**.
+2. Double-click **`Install.bat`** in the extracted folder and paste your Gemini key when it asks.
+3. Open **AI Answer Sheet Evaluator** from the Desktop or the Start menu. No admin rights needed.
+
+- To change your key or update: run `Install.bat` again. Your exams and grades
+  (in `%USERPROFILE%\AnswerSheetEvaluator`) are kept.
+- To uninstall: delete the two shortcuts and `%LOCALAPPDATA%\Programs\AI Answer Sheet Evaluator`.
+
+Now go to [How to use it](#6-how-to-use-it).
+
+### Install from the source code (Windows, developers)
+
+Double-click `Install.bat` in the project folder: it builds the app with your JDK 21 and installs it
+the same way.
+
+### Build the release zips (developers)
 
 | | Make it (on Windows, from the project folder) | Users read |
 |---|---|---|
@@ -70,13 +95,13 @@ From the project folder:
 Use `compile javafx:run`, not just `javafx:run`: the second one does not recompile, so it can
 run old screens.
 
-The app starts in **mock mode** (see below), so it works immediately with no key and no internet.
+Without an API key the app opens, but it cannot read or grade anything (see section 4).
 Only one copy of the app can run at a time (it would say "the database could not be opened").
 
-## 4. Gemini API key (live mode)
+## 4. Gemini API key
 
-The key is read **only** from the `GEMINI_API_KEY` environment variable. It is never stored in a
-file, and `config.properties` is git-ignored anyway.
+`Install.bat` (Windows) and `Set API Key.command` (Mac) save the key for you. If you run the app from
+the source code, set the `GEMINI_API_KEY` environment variable yourself:
 
 ```powershell
 # Windows (then open a NEW terminal so the app can see it)
@@ -87,20 +112,14 @@ setx GEMINI_API_KEY "your-key-here"
 export GEMINI_API_KEY="your-key-here"
 ```
 
-Then turn live mode on: **Settings → untick "Mock mode" → restart the app**. If you use the desktop
-shortcut, Windows passes the key to the app automatically once it is set. (This writes
-`ai.mockMode=false` into `config.properties`.)
+The app reads the key only from that variable. Never put it in the code or in `config.properties`.
 
-## 5. Mock mode and demo data
+## 5. Mock mode (developers only)
 
-In mock mode the AI layer returns saved JSON fixtures from `sample-data/fixtures/` instead of
-calling Gemini. **It does not read your PDFs**: every exam gets the demo rubric and every sheet
-gets demo marks (the app warns about this). It exists so that the PDF engine, batch queue and
-screens can be developed and demoed offline, and as a safe fallback for a live demo if the
-Wi-Fi fails.
-
-**Settings → "Load demo data"** creates a sample exam with an approved rubric and grades the three
-sample sheets in `sample-data/sheets/`:
+For tests and offline development, `ai.mockMode=true` in `config.properties` replaces Gemini with saved
+answers from `sample-data/fixtures/`. **It does not read your PDFs**: every exam gets the demo rubric
+and every sheet gets demo marks. It is off by default. While it is on, Settings shows
+**Load demo data**, which creates a sample exam and grades the three sheets in `sample-data/sheets/`:
 
 | Sheet | Shows |
 |---|---|
@@ -204,12 +223,12 @@ at https://aistudio.google.com/rate-limit.
 ## 9. Configuration
 
 Copy `src/main/resources/config.properties.example` to `config.properties` in the project folder
-and change what you need (or use Settings for mock mode). Useful keys:
+and change what you need. Useful keys:
 
 | Key | Default | |
 |---|---|---|
 | `gemini.model` | `gemini-3.8-flash` | verify at https://ai.google.dev/gemini-api/docs/models |
-| `ai.mockMode` | `true` | demo answers, no API calls |
+| `ai.mockMode` | `false` | developers only: demo answers, no API calls |
 | `ai.requestsPerMinute` | `8` | rate limiter |
 | `batch.workers` | `2` | parallel sheets |
 | `batch.wholeSheetMode` | `false` | 2 calls per sheet, slightly rougher boxes |
@@ -230,6 +249,9 @@ structured output, fixed prompts and the Java checks.
 About 190 JUnit 5 tests: coordinate conversion, total recomputation and clamping, rubric
 validation, evidence matching, out-of-order grouping, batch crash-resume and quota pause, PDF
 generation and feedback overflow, re-grade without Step A, analytics and Excel.
+
+The **Mac test** workflow (`.github/workflows/mac-test.yml`, Actions tab) runs the tests on real Macs,
+and installs and opens the latest released Mac zip there.
 
 | Tool | Command |
 |---|---|
