@@ -70,7 +70,8 @@ jobs:
           grep "App started" "$HOME/$LOG" | grep -i gemini
           pgrep -f com.evaluator.app.Launcher
           # The Java that is running must be native for this chip
-          file "$(ps -o comm= -p "$(pgrep -f com.evaluator.app.Launcher | head -1)")"
+          file "$(ps -o comm= -p "$(pgrep -f com.evaluator.app.Launcher | head -1)")" | tee java.txt
+          grep -q "executable ${{ matrix.chip }}" java.txt
 
       - name: Quit normally, check nothing is left running
         run: |
@@ -79,6 +80,15 @@ jobs:
           tail -5 "$HOME/$LOG"
           if pgrep -fl com.evaluator.app.Launcher; then echo "::warning::App did not quit with Cmd+Q"; pkill -f com.evaluator.app.Launcher; fi
           ! grep -E " ERROR |Exception" "$HOME/$LOG"
+
+      - name: macOS starts the app natively, not through Rosetta
+        run: |
+          cp -R "$APP" /Applications/ArchCheck.app
+          printf '#!/bin/bash\nuname -m > /tmp/arch.txt\n' > /Applications/ArchCheck.app/Contents/MacOS/launcher
+          open /Applications/ArchCheck.app
+          for i in $(seq 20); do [ -s /tmp/arch.txt ] && break; sleep 1; done
+          cat /tmp/arch.txt
+          test "$(cat /tmp/arch.txt)" = "${{ matrix.chip }}"
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -40,11 +40,14 @@ INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
     <key>CFBundleName</key><string>AI Answer Sheet Evaluator</string>
     <key>CFBundleDisplayName</key><string>AI Answer Sheet Evaluator</string>
     <key>CFBundleIdentifier</key><string>com.evaluator.answersheet</string>
-    <key>CFBundleVersion</key><string>1.0.1</string>
-    <key>CFBundleShortVersionString</key><string>1.0.1</string>
+    <key>CFBundleVersion</key><string>1.0.2</string>
+    <key>CFBundleShortVersionString</key><string>1.0.2</string>
     <key>CFBundleExecutable</key><string>launcher</string>
     <key>CFBundleIconFile</key><string>app.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
+    <!-- The app starts with a script, so macOS can't see that it supports Apple Silicon. Without
+         this it would start the app through Rosetta (Intel emulation). -->
+    <key>LSArchitecturePriority</key><array><string>arm64</string><string>x86_64</string></array>
     <key>LSMinimumSystemVersion</key><string>11.0</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>
@@ -56,7 +59,8 @@ LAUNCHER = """#!/bin/bash
 # AI Answer Sheet Evaluator - macOS launcher.
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 cd "$RES" || exit 1
-if [ "$(uname -m)" = "arm64" ]; then ARCH=arm64; FX=mac-aarch64; else ARCH=x64; FX=mac; fi
+# Ask for the real chip: "uname -m" says x86_64 when macOS runs this script through Rosetta.
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = "1" ]; then ARCH=arm64; FX=mac-aarch64; else ARCH=x64; FX=mac; fi
 # Apps opened from Finder don't see Terminal variables, so the key is kept in ~/.gemini_api_key
 # (written by "Set API Key.command") and passed to the app as GEMINI_API_KEY.
 if [ -z "$GEMINI_API_KEY" ] && [ -f "$HOME/.gemini_api_key" ]; then
