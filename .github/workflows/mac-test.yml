@@ -1,0 +1,96 @@
+# Tests the macOS version on real Macs (GitHub's Apple Silicon and Intel machines):
+#   1. runs all unit tests on macOS
+#   2. installs the released Mac zip the way a user would, opens the app and takes screenshots
+name: Mac test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [mac-test]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, chip: arm64 }
+          - { os: macos-15-intel, chip: x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP: /Applications/AI Answer Sheet Evaluator.app
+      LOG: AnswerSheetEvaluator/logs/app.log
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Machine
+        run: sw_vers; uname -m; test "$(uname -m)" = "${{ matrix.chip }}"
+
+      - name: Download the released zip and install it
+        run: |
+          gh release download --pattern "AI-Answer-Sheet-Evaluator-Mac.zip"
+          shasum -a 256 AI-Answer-Sheet-Evaluator-Mac.zip
+          mkdir shots unzipped
+          ditto -x -k AI-Answer-Sheet-Evaluator-Mac.zip unzipped     # same as double-clicking in Finder
+          cp -R "unzipped/AI Answer Sheet Evaluator (Mac)/AI Answer Sheet Evaluator.app" /Applications/
+          plutil -lint "$APP/Contents/Info.plist"
+          ls -l "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          # Information only: what Gatekeeper thinks of the (unsigned) app
+          codesign -dv "$APP" 2>&1 || true
+          spctl --assess --verbose=4 "$APP" 2>&1 || true
+
+      - name: Open without an API key
+        run: |
+          open "$APP"
+          for i in $(seq 60); do grep -q "App started" "$HOME/$LOG" 2>/dev/null && break; sleep 1; done
+          sleep 6
+          screencapture -x shots/1-no-key.png || true
+          grep "App started" "$HOME/$LOG"
+          pgrep -fl com.evaluator.app.Launcher
+          pkill -f com.evaluator.app.Launcher; sleep 4
+
+      - name: Save a key with "Set API Key.command", open again
+        run: |
+          printf 'ci-dummy-key\n\n' | TERM=xterm bash "unzipped/AI Answer Sheet Evaluator (Mac)/Set API Key.command"
+          test "$(cat ~/.gemini_api_key)" = "ci-dummy-key"
+          test "$(stat -f %Lp ~/.gemini_api_key)" = "600"
+          : > "$HOME/$LOG"
+          open "$APP"
+          for i in $(seq 60); do grep -q "App started" "$HOME/$LOG" && break; sleep 1; done
+          sleep 6
+          screencapture -x shots/2-with-key.png || true
+          cat "$HOME/$LOG"
+          grep "App started" "$HOME/$LOG" | grep -i gemini
+          pgrep -f com.evaluator.app.Launcher
+          # The Java that is running must be native for this chip
+          file "$(ps -o comm= -p "$(pgrep -f com.evaluator.app.Launcher | head -1)")"
+
+      - name: Quit normally, check nothing is left running
+        run: |
+          osascript -e 'tell application "System Events" to keystroke "q" using command down' || true
+          for i in $(seq 15); do pgrep -f com.evaluator.app.Launcher >/dev/null || break; sleep 1; done
+          tail -5 "$HOME/$LOG"
+          if pgrep -fl com.evaluator.app.Launcher; then echo "::warning::App did not quit with Cmd+Q"; pkill -f com.evaluator.app.Launcher; fi
+          ! grep -E " ERROR |Exception" "$HOME/$LOG"
+
+      - uses: actions/setup-java@v4
+        if: always()
+        with: { distribution: temurin, java-version: 21, cache: maven }
+
+      - name: All unit tests on macOS
+        if: always()
+        run: bash ./mvnw -B -ntp test
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-${{ matrix.chip }}
+          path: |
+            shots/
+            ~/AnswerSheetEvaluator/logs/
+            target/surefire-reports/*.txt
